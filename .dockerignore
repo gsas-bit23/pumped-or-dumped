@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+programs
+docs
+.git
+.env*
+**/.env*
+*.keypair.json

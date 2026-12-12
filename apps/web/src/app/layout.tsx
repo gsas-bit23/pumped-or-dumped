@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import WalletBits from "@/components/WalletBits";
 import CgBadge from "@/components/CgBadge";
+import Providers from "@/components/Providers";
 
 const lilita = Lilita_One({ variable: "--font-lilita", weight: "400", subsets: ["latin"] });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
@@ -26,16 +27,17 @@ const nav = [
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${lilita.variable} ${jakarta.variable} ${jb.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col">
+      <body className="flex min-h-screen flex-col overflow-x-hidden">
+        <Providers>
         <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur">
           <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-5">
             <Link href="/" aria-label="POD home" className="leading-none">
               <span className="display block text-3xl text-lime sm:text-4xl">POD</span>
               <span className="block text-[10px] text-mute sm:text-xs">Pumped or Dumped</span>
             </Link>
-            <nav className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-2">
+            <nav className="ml-auto flex items-center gap-0 text-[13px] font-semibold sm:gap-2 sm:text-sm">
               {nav.map(([h, l]) => (
-                <Link key={h} href={h} className="rounded-full px-2.5 py-1.5 text-fg/85 hover:bg-panel hover:text-lime sm:px-3.5">
+                <Link key={h} href={h} className="rounded-full px-1.5 py-1.5 text-fg/85 hover:bg-panel hover:text-lime sm:px-3.5">
                   {l}
                 </Link>
               ))}
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CgBadge />
           </div>
         </footer>
+        </Providers>
       </body>
     </html>
   );

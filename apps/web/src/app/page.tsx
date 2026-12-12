@@ -14,8 +14,10 @@ export default async function Home() {
   ]);
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-      <RaceTrack initial={fr[0]?.frame ?? null} />
-      <div className="lg:pt-[76px]">
+      <div className="min-w-0">
+        <RaceTrack initial={fr[0]?.frame ?? null} />
+      </div>
+      <div className="min-w-0 lg:pt-[76px]">
         <GradColumn initial={grads} />
       </div>
     </div>

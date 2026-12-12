@@ -1,21 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { WalletProvider, useWallet } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
 import bs58 from "bs58";
 import { setMe, useMe } from "@/lib/auth-client";
 
 export default function WalletBits() {
-  const wallets = useMemo(() => [], []); // Wallet Standard wallets (Phantom, Solflare, Backpack…) are auto-detected
-  return (
-    <WalletProvider wallets={wallets} autoConnect={false}>
-      <Inner />
-    </WalletProvider>
-  );
-}
-
-function Inner() {
   const me = useMe();
   const { wallets, wallet, select, connect, connected, publicKey, signMessage, disconnect } = useWallet();
   const [open, setOpen] = useState(false);
@@ -76,7 +67,7 @@ function Inner() {
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   return (
     <div className="relative">
-      <button onClick={() => { setOpen(!open); setErr(""); }} className="rounded-full bg-lime px-3.5 py-1.5 text-sm font-extrabold text-bg hover:brightness-110" disabled={busy}>
+      <button onClick={() => { setOpen(!open); setErr(""); }} className="whitespace-nowrap rounded-full bg-lime px-2.5 py-1.5 text-xs font-extrabold text-bg hover:brightness-110 sm:px-3.5 sm:text-sm" disabled={busy}>
         {busy ? "Signing…" : "Sign in"}
       </button>
       {open && (

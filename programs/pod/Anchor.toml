@@ -1,0 +1,14 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+pod = "Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt"
+
+[provider]
+cluster = "devnet"
+# deployer keypair lives OUTSIDE the repo; set your own path
+wallet = "~/.config/solana/id.json"

@@ -1,0 +1,28 @@
+# Fallback host: Render free web service (sleeps after 15 min without INBOUND traffic -> needs the keep-alive
+# pinger in supabase/migrations/9001_keepalive_optional.sql). Secrets are set in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: pod-worker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/worker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: HELIUS_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: POD_INGEST_SECRET
+        sync: false
+      - key: ATTEST_SECRET_KEY
+        sync: false
+      - key: CG_DAILY_CREDIT_CAP
+        value: "25000"
+      - key: BACKFILL
+        value: "0"

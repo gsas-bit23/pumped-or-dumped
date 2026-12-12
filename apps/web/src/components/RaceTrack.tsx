@@ -132,7 +132,7 @@ export default function RaceTrack({ initial }: { initial: Frame | null }) {
           <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-lime">
             <span className={`h-2 w-2 rounded-full ${stale ? "bg-mute" : "live-dot bg-lime"}`} /> LIVE GRADUATION RACE
           </div>
-          <h1 className="display text-4xl leading-tight sm:text-5xl">Who&apos;s graduating next?</h1>
+          <h1 className="display text-[28px] leading-tight sm:text-5xl">Who&apos;s graduating next?</h1>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-mute">
           <span className="chip px-3 py-1"><b className="num text-fg">{frame?.stats.launches1h ?? "–"}</b> launches/1h</span>

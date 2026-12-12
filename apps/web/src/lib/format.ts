@@ -56,4 +56,4 @@ export function ipfsGateway(url: string): string {
   const m = url.match(/^ipfs:\/\/(?:ipfs\/)?(.+)$/) || url.match(/^https?:\/\/(?:ipfs\.io|cf-ipfs\.com|cloudflare-ipfs\.com|dweb\.link|gateway\.pinata\.cloud)\/ipfs\/(.+)$/i);
   return m ? `https://pump.mypinata.cloud/ipfs/${m[1]}` : url;
 }
-export const sym = (s: string | null | undefined) => (s ? s.replace(/^\$+/, "") : "???");
+export const sym = (s: string | null | undefined) => (s ? s.trim().replace(/^[$＄]+/, "") || "???" : "???");

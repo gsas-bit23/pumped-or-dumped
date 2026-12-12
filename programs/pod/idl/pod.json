@@ -1,0 +1,356 @@
+{
+  "address": "Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt",
+  "metadata": {
+    "name": "pod",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "POD: graduation calls (devnet)"
+  },
+  "instructions": [
+    {
+      "name": "init_config",
+      "docs": [
+        "One-time: the signer becomes the attest authority."
+      ],
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "make_call",
+      "docs": [
+        "User makes a call (user signs + pays; attest authority co-signs the entry data)."
+      ],
+      "discriminator": [
+        58,
+        91,
+        240,
+        219,
+        20,
+        47,
+        54,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "docs": [
+            "POD attest authority vouching for entry price / progress."
+          ],
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "horizon_s",
+          "type": "u32"
+        },
+        {
+          "name": "entry_price_e12",
+          "type": "u64"
+        },
+        {
+          "name": "progress_bps",
+          "type": "u16"
+        },
+        {
+          "name": "attested_at",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "resolve_call",
+      "docs": [
+        "Attest authority writes the graded result (1 = won, 2 = lost, 3 = void)."
+      ],
+      "discriminator": [
+        192,
+        122,
+        132,
+        115,
+        179,
+        207,
+        122,
+        126
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "status",
+          "type": "u8"
+        },
+        {
+          "name": "exit_price_e12",
+          "type": "u64"
+        },
+        {
+          "name": "ret_bps",
+          "type": "i32"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Call",
+      "discriminator": [
+        62,
+        231,
+        169,
+        58,
+        154,
+        150,
+        83,
+        196
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BadKind",
+      "msg": "kind must be 0 (PUMPED), 1 (DUMPED) or 2 (GRAD_30M)"
+    },
+    {
+      "code": 6001,
+      "name": "AlreadyGraduated",
+      "msg": "token already graduated"
+    },
+    {
+      "code": 6002,
+      "name": "BadHorizon",
+      "msg": "bad horizon"
+    },
+    {
+      "code": 6003,
+      "name": "StaleAttestation",
+      "msg": "attestation too old"
+    },
+    {
+      "code": 6004,
+      "name": "BadStatus",
+      "msg": "status must be 1..3"
+    },
+    {
+      "code": 6005,
+      "name": "AlreadyResolved",
+      "msg": "call already resolved"
+    }
+  ],
+  "types": [
+    {
+      "name": "Call",
+      "docs": [
+        "Layout (read by web + worker): disc(8) caller(32) mint(32) kind(1) horizon_s(4) created_at(8) created_slot(8)",
+        "entry_price_e12(8) progress_bps(2) status(1) resolved_at(8) exit_price_e12(8) ret_bps(4) bump(1)"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "horizon_s",
+            "type": "u32"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "created_slot",
+            "type": "u64"
+          },
+          {
+            "name": "entry_price_e12",
+            "type": "u64"
+          },
+          {
+            "name": "progress_bps",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "resolved_at",
+            "type": "i64"
+          },
+          {
+            "name": "exit_price_e12",
+            "type": "u64"
+          },
+          {
+            "name": "ret_bps",
+            "type": "i32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "calls",
+            "type": "u64"
+          },
+          {
+            "name": "resolved",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

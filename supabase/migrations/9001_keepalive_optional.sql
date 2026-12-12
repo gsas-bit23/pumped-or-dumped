@@ -1,0 +1,5 @@
+-- OPTIONAL (only if the worker runs on Render free): ping /health every 10 minutes so the service never sees
+-- 15 minutes without inbound traffic. 24/7 uses ~744 of the 750 free instance-hours per month.
+-- Replace the URL, then run manually. Not applied by default.
+-- select cron.schedule('pod-worker-keepalive', '*/10 * * * *',
+--   $$ select net.http_get(url := 'https://pod-worker.onrender.com/health', timeout_milliseconds := 10000) $$);
