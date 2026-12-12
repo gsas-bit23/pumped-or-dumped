@@ -175,6 +175,14 @@ export default async function Study() {
             </div>
             <div className="mt-1 text-[11px] text-mute">n={s.latency.n} graduations seen by both</div>
           </div>
+          <div className="card p-4">
+            <h2 className="display text-xl">Does the score work?</h2>
+            <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+              <div><div className="text-[11px] text-mute">scored LIKELY PUMP</div><div className="num text-2xl font-bold text-lime">{s.backtest.pump.pumpedPct != null ? `${s.backtest.pump.pumpedPct.toFixed(0)}%` : "–"}</div><div className="text-[11px] text-mute">PUMPED · n={s.backtest.pump.n}</div></div>
+              <div><div className="text-[11px] text-mute">scored LIKELY DUMP</div><div className="num text-2xl font-bold text-pink">{s.backtest.dump.pumpedPct != null ? `${s.backtest.dump.pumpedPct.toFixed(0)}%` : "–"}</div><div className="text-[11px] text-mute">PUMPED · n={s.backtest.dump.n}</div></div>
+            </div>
+            <div className="mt-1 text-[11px] text-mute">live graduates, score from signals stored at graduation (snipers, dev buy, top holder)</div>
+          </div>
           <div className="card p-4 text-xs text-mute">
             <div className="mb-1 font-bold text-fg">Sample</div>
             {s.live} observed live by the worker · {s.backfill} backfilled (PumpSwap pools via CoinGecko megafilter, verified on-chain) ·{" "}

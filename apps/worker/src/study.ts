@@ -69,13 +69,27 @@ async function stage0(rows: GradRow[]) {
     for (const p of res?.data ?? []) info.set(p.attributes.address, p.attributes);
   }
   const now = Date.now();
+  // early read: p0 and +5m from 1m candles (the verdict still waits for +1h)
+  const early = new Map<string, { p0: number | null; ret5: number | null }>();
+  for (const r of rows) {
+    if (!r.pool) continue;
+    const g = Math.floor(Date.parse(r.graduated_at) / 1000);
+    if (now / 1000 < g + 300) continue;
+    const c = await ohlcv(r.pool, 1, g + 420, 10, "ohlcv:study5m");
+    const p0 = c ? entryPrice(c, g) : null;
+    const p5 = c && p0 ? priceAt(c, g + 300, 60) : null;
+    early.set(r.mint, { p0, ret5: p0 && p5 != null ? p5 / p0 - 1 : null });
+  }
   const out = rows.map((r) => {
     const g = Date.parse(r.graduated_at);
     const pool = r.pool ? info.get(r.pool) : null;
     const curve = r.curve ? info.get(r.curve) : null;
+    const e = early.get(r.mint);
     return {
       mint: r.mint,
       pool: r.pool,
+      p0: e?.p0 ?? null,
+      ret_5m: r4(e?.ret5 ?? null),
       liq0: pool?.reserve_in_usd != null ? Number(pool.reserve_in_usd) : null,
       buyers_curve: curve?.transactions?.h24?.buyers ?? null,
       stage: 1,

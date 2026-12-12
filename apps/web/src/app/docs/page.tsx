@@ -92,7 +92,7 @@ export default async function Docs() {
           <tbody className="[&_td]:border-t [&_td]:border-line/60 [&_td]:py-1.5 [&_td]:pr-3 [&_td]:align-top">
             <tr><td>CoinGecko WS <Code>OnchainNewToken</Code> (G4)</td><td>solana · launchpad_new + launchpad_graduated</td><td>race universe (every launch, ~1/s) · graduation timestamps</td></tr>
             <tr><td>CoinGecko WS <Code>OnchainPoolStats</Code> (G5)</td><td>curve pools of the ≤12 race lanes</td><td>buyers vs sellers (5m) · score input</td></tr>
-            <tr><td>CoinGecko WS <Code>OnchainTrade</Code> (G2)</td><td>watched pools only (≤5)</td><td>trade tape · dev-sell markers · trade latency race</td></tr>
+            <tr><td>CoinGecko WS <Code>OnchainTrade</Code> (G2)</td><td>watched pools only (≤5)</td><td>trade tape · dev-sell + sniper markers · trade latency race</td></tr>
             <tr><td>CoinGecko WS <Code>OnchainOHLCV</Code> (G3, 1s)</td><td>watched pools only (≤5)</td><td>live chart candles</td></tr>
             <tr><td>CoinGecko REST <Code>/onchain/networks/solana/pools/&#123;pool&#125;/ohlcv/minute</Code></td><td>1m / 5m / 15m candles</td><td>chart history · study returns at +5m/+1h/+6h/+24h</td></tr>
             <tr><td>CoinGecko REST <Code>/onchain/networks/solana/pools/multi/&#123;addrs&#125;</Code></td><td>≤30 pools per call</td><td>24h buyers on curve pools · liquidity at graduation / +24h · token creation time (backfill)</td></tr>

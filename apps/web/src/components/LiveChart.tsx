@@ -37,7 +37,7 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#8a97c2", fontFamily: "var(--font-jbmono)", attributionLogo: false },
       grid: { vertLines: { color: "#152246" }, horzLines: { color: "#152246" } },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#22305a", scaleMargins: { top: 0.15, bottom: 0.22 } },
+      rightPriceScale: { borderColor: "#22305a", scaleMargins: { top: 0.12, bottom: 0.06 } },
       timeScale: { borderColor: "#22305a", timeVisible: true, secondsVisible: false },
       localization: { priceFormatter: fmtPrice },
     });
@@ -51,7 +51,7 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
       },
     });
     const v = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, color: "#22305a" });
-    c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+    c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
     chart.current = c;
     series.current = s;
     vol.current = v;

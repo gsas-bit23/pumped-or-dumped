@@ -82,6 +82,7 @@ export interface TokenRow {
   dev_buy_pct: number | null;
   sniper_pct: number | null;
   snipers: number | null;
+  sniper_wallets?: string[] | null;
   mint_auth: string | null;
   freeze_auth: string | null;
   enriched: boolean;

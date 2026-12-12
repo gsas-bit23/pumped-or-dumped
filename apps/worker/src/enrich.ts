@@ -81,6 +81,7 @@ export interface LaunchStats {
   devBuyPct: number;
   sniperPct: number;
   snipers: number;
+  sniperWallets: string[];
   creationSlot: number;
 }
 const ALLOCATION_RAW = 1e15; // Mayhem mode mints exactly 1B tokens (6 decimals) to the agent at creation
@@ -127,7 +128,7 @@ export async function launchStats(mint: string, curve: string, creatorHint: stri
       }
     }
   }
-  return { creator, agent, devBuyPct: (dev / supplyRaw) * 100, sniperPct: (sn / supplyRaw) * 100, snipers: sniperWallets.size, creationSlot };
+  return { creator, agent, devBuyPct: (dev / supplyRaw) * 100, sniperPct: (sn / supplyRaw) * 100, snipers: sniperWallets.size, sniperWallets: [...sniperWallets].slice(0, 40), creationSlot };
 }
 
 /** Largest holder excluding the bonding curve's own token account (and the Mayhem agent), % of mint supply. */

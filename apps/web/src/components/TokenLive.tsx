@@ -113,7 +113,11 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
     const g = grad?.graduated_at ?? token?.graduated_at;
     if (g) out.push({ t: Date.parse(g) / 1000, label: "🎓 GRADUATED", color: "#f6c235", shape: "square", above: true });
     const creator = token?.creator;
-    if (creator) for (const tr of trades) if (tr.wallet === creator && tr.side === "sell") out.push({ t: Date.parse(tr.t) / 1000, label: "DEV SELL", color: "#ff3d9a", shape: "arrowDown", above: true });
+    const snipers = new Set(token?.sniper_wallets ?? []);
+    for (const tr of trades) {
+      if (creator && tr.wallet === creator && tr.side === "sell") out.push({ t: Date.parse(tr.t) / 1000, label: "DEV SELL", color: "#ff3d9a", shape: "arrowDown", above: true });
+      else if (tr.wallet && snipers.has(tr.wallet)) out.push({ t: Date.parse(tr.t) / 1000, label: tr.side === "sell" ? "SNIPER SELL" : "SNIPER BUY", color: "#ffc83d", shape: tr.side === "sell" ? "arrowDown" : "arrowUp", above: tr.side === "sell" });
+    }
     return out;
   }, [token, grad, trades]);
 
@@ -133,7 +137,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             <div className="fill-move h-full rounded-full bg-gradient-to-r from-pink via-gold to-lime" style={{ width: `${p}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mute">
-            {token?.sol_raised != null && <span>SOL raised <b className="num text-fg">{token.sol_raised.toFixed(2)}</b></span>}
+            {!graduated && token?.sol_raised != null && <span>SOL raised <b className="num text-fg">{token.sol_raised.toFixed(2)}</b></span>}
             {!graduated && token?.velocity != null && <span>speed <b className="num text-fg">{token.velocity.toFixed(2)}%/min</b></span>}
             {!graduated && token?.eta_s != null && <span>ETA <b className="num text-fg">{dur(token.eta_s)}</b></span>}
             {token?.updated_at && <span suppressHydrationWarning>chain update {ago(token.updated_at)} ago</span>}
@@ -174,6 +178,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
                         <a className="hover:text-lime" href={`https://solscan.io/tx/${tr.tx}`} target="_blank" rel="noreferrer">
                           {tr.wallet ? short(tr.wallet) : "tx"}
                           {tr.wallet && tr.wallet === token?.creator && <span className="ml-1 text-pink">DEV</span>}
+                          {tr.wallet && token?.sniper_wallets?.includes(tr.wallet) && <span className="ml-1 text-warn">SNIPER</span>}
                         </a>
                       </td>
                     </tr>

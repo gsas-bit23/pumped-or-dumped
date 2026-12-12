@@ -1,6 +1,7 @@
 import "server-only";
 import { sel } from "./db";
 import type { GradRow } from "./types";
+import { likelyScore } from "@pod/shared/rules";
 
 const COLS =
   "mint,launchpad,symbol,name,image,graduated_at,created_at,ttg_s,dev_buy_pct,sniper_pct,top_holder_pct,buyers_curve,mayhem,source,p0,ret_5m,ret_1h,ret_6h,ret_24h,peak_1h,peak_24h,mdd_1h,mdd_24h,liq0,liq_24h,verdict,stage,lag_ms,helius_at,cg_at,first_source,note";
@@ -104,6 +105,15 @@ export async function studySummary() {
     mayhem: [slice("Mayhem mode", judged.filter((r) => r.mayhem === true)), slice("Normal", judged.filter((r) => r.mayhem === false))],
     source: [slice("Observed live", judged.filter((r) => r.source === "live")), slice("Backfill", judged.filter((r) => r.source === "backfill"))],
   };
+  // backtest of the Likely score using the signals stored at graduation (snipers, dev buy, top holder)
+  const scored = judged
+    .filter((r) => r.sniper_pct != null || r.dev_buy_pct != null || r.top_holder_pct != null)
+    .map((r) => ({ r, s: likelyScore({ velocity: null, sniperPct: r.sniper_pct, devBuyPct: r.dev_buy_pct, topHolderPct: r.top_holder_pct, buyers5m: null, sellers5m: null, mintAuth: null, freezeAuth: null }) }));
+  const bt = (call: string) => {
+    const x = scored.filter((z) => z.s.call === call);
+    return { n: x.length, pumpedPct: x.length ? (x.filter((z) => z.r.verdict === "PUMPED").length / x.length) * 100 : null };
+  };
+  const backtest = { pump: bt("LIKELY PUMP"), dump: bt("LIKELY DUMP") };
   const liqRet = all.filter((r) => r.liq0 && r.liq_24h).map((r) => r.liq_24h! / r.liq0!);
   return {
     total: all.length,
@@ -118,6 +128,7 @@ export async function studySummary() {
     medMdd24h: median(nums(all, "mdd_24h")),
     medTtg: median(nums(all, "ttg_s")),
     medLiqRetained: median(liqRet),
+    backtest,
     survival,
     bins,
     slices,

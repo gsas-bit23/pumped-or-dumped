@@ -44,6 +44,7 @@ export interface Tok {
   devBuyPct: number | null;
   sniperPct: number | null;
   snipers: number | null;
+  sniperWallets: string[] | null;
   launchState: 0 | 1 | 2;
   topHolderPct: number | null;
   topAt: number;
@@ -79,7 +80,7 @@ export function onLaunch(m: { ta: string; pa: string | null; tn?: string | null;
     createdAt: m.t * 1000, seenAt: rx, launchpad: null, progress: 0, sol: 0, price: 0, samples: [],
     velocity: null, eta: null, complete: false, creator: null, mayhem: false, agent: null, supplyRaw: 0, tokenProgram: null, stored: false, dirty: false,
     lastTickAt: 0, lastTickP: -1, tracked: false, status: "curve", authChecked: false,
-    devBuyPct: null, sniperPct: null, snipers: null, launchState: 0, topHolderPct: null, topAt: 0, g5: null,
+    devBuyPct: null, sniperPct: null, snipers: null, sniperWallets: null, launchState: 0, topHolderPct: null, topAt: 0, g5: null,
     buyers24: null, sellers24: null, poolAt: 0, graduatedAt: null, lastChangeAt: rx, lastSweepAt: 0,
   };
   toks.set(t.mint, t);
@@ -292,6 +293,7 @@ export async function enrichPass() {
           t.devBuyPct = round(s.devBuyPct);
           t.sniperPct = round(s.sniperPct);
           t.snipers = s.snipers;
+          t.sniperWallets = s.sniperWallets;
           t.creator ??= s.creator;
           t.agent = s.agent;
           t.dirty = true;
@@ -334,7 +336,7 @@ function row(t: Tok): Record<string, unknown> {
   return {
     mint: t.mint, launchpad: t.launchpad ?? "pumpfun", curve: t.curve, name: t.name, symbol: t.symbol, image: t.image,
     created_at: new Date(t.createdAt).toISOString(), seen_at: new Date(t.seenAt).toISOString(), creator: t.creator,
-    dev_buy_pct: t.devBuyPct, sniper_pct: t.sniperPct, snipers: t.snipers,
+    dev_buy_pct: t.devBuyPct, sniper_pct: t.sniperPct, snipers: t.snipers, sniper_wallets: t.sniperWallets,
     mint_auth: t.mintAuth ?? null, freeze_auth: t.freezeAuth ?? null, enriched: t.authChecked && t.launchState === 2,
     progress: round(t.progress), sol_raised: round(t.sol), price_sol: t.price, velocity: t.velocity == null ? null : round(t.velocity),
     eta_s: t.eta, status: t.status, tracked: t.tracked, mayhem: t.mayhem, top_holder_pct: t.topHolderPct, buyers_24h: t.buyers24, sellers_24h: t.sellers24,

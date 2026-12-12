@@ -6,7 +6,7 @@
 import { ingestSafe } from "./db.ts";
 import { hrpc, getMultipleAccounts, heliusStd } from "./helius.ts";
 import { log } from "./env.ts";
-import { requestAsset } from "./enrich.ts";
+import { requestAsset, pumpCurvePda } from "./enrich.ts";
 import { PUMP_MIGRATION_AUTHORITY, PUMP_PROGRAM, DBC_PROGRAM } from "@pod/shared/curve";
 
 const LAUNCHPAD_BY_OWNER: Record<string, string> = {
@@ -103,9 +103,19 @@ async function onMigrationLogRetry(sig: string, rx: number) {
 }
 function handleMigrationTx(tx: any, rx: number) {
   if (tx.meta.err) return;
+  // the tx also touches LP / quote / fee mints: keep only mints whose pump.fun curve PDA is an account of the tx
+  const keys = new Set<string>((tx.transaction?.message?.accountKeys ?? []).map((k: { pubkey?: string } | string) => (typeof k === "string" ? k : k.pubkey)));
   const mints = new Set<string>();
   for (const b of [...(tx.meta.postTokenBalances ?? []), ...(tx.meta.preTokenBalances ?? [])]) if (b.mint !== WSOL) mints.add(b.mint);
-  for (const mint of mints) heliusSaw(mint, rx, "migration");
+  for (const mint of mints) {
+    let curve: string;
+    try {
+      curve = pumpCurvePda(mint);
+    } catch {
+      continue;
+    }
+    if (keys.has(curve)) heliusSaw(mint, rx, "migration", curve);
+  }
 }
 
 export function startMigrationWatch() {

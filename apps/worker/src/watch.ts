@@ -78,11 +78,12 @@ export function onCandle(m: any) {
 }
 
 export async function flushWatch() {
-  const tr = trades;
+  // one tx can carry several swaps on the same pool: keep the last per (tx, pool)
+  const tr = [...new Map(trades.map((t) => [`${t.tx}:${t.pool}`, t])).values()];
   trades = [];
   const cs = [...candles.values()];
   candles.clear();
-  const lt = latency;
+  const lt = [...new Map(latency.map((x) => [`${x.kind}:${x.ref}`, x])).values()];
   latency = [];
   await Promise.all([
     ingestSafe("pod_trades", tr, "tx,pool"),
