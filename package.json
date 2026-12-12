@@ -7,6 +7,7 @@
     "worker": "npm --workspace apps/worker run start",
     "web:dev": "npm --workspace apps/web run dev",
     "web:build": "npm --workspace apps/web run build",
+    "build": "npm --workspace apps/web run build",
     "typecheck": "npm --workspace apps/worker run typecheck && npm --workspace packages/shared run typecheck"
   }
 }

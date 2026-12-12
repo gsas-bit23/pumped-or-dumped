@@ -24,7 +24,7 @@ export default async function Calls() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
-        <div className="card p-4">
+        <div className="card min-w-0 p-4">
           <h2 className="display mb-2 text-xl">Leaderboard</h2>
           {lb.length === 0 ? (
             <div className="py-8 text-center text-sm text-mute">No calls yet. <Link className="underline" href="/">Pick a runner</Link> and call it.</div>
@@ -45,7 +45,7 @@ export default async function Calls() {
             </table>
           )}
         </div>
-        <div className="card p-4">
+        <div className="card min-w-0 p-4">
           <h2 className="display mb-2 text-xl">Latest calls</h2>
           <CallList rows={rows.slice(0, 50)} />
         </div>

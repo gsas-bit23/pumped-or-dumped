@@ -145,9 +145,10 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
           </div>
         </div>
         <div className="card overflow-hidden p-2 sm:p-3">
-          <div className="flex items-center justify-between px-2 pb-1 text-xs text-mute">
-            <span>
-              {lastPrice != null && <b className="num mr-2 text-lg text-fg">{price(lastPrice)}</b>}1m candles {live.length > 0 && <span className="text-lime">· live 1s stream</span>}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pb-1 text-xs text-mute">
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              {lastPrice != null && <b className="num text-lg text-fg">{price(lastPrice)}</b>}
+              <span className="whitespace-nowrap">1m candles {live.length > 0 && <span className="text-lime">· live 1s stream</span>}</span>
             </span>
             <CgBadge />
           </div>

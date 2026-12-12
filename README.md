@@ -10,6 +10,8 @@ Everything in this repository was built from **Dec 1 2026** during the Long Tail
 | ![race](docs/screenshots/race.png) | ![card](docs/screenshots/card.png) |
 | **Token page** | **Survival study** |
 | ![token](docs/screenshots/token.png) | ![study](docs/screenshots/study.png) |
+| **Graduation calls (devnet)** | **Mobile race** |
+| ![calls](docs/screenshots/calls.png) | ![mobile](docs/screenshots/mobile.png) |
 
 ## What it does
 
@@ -130,7 +132,7 @@ npm run typecheck
 
 The worker needs long-lived outbound sockets, which Vercel functions can't hold.
 
-- **Recommended: Northflank Sandbox.** 2 always-on services, no sleeping. Steps are in `deploy/northflank.md`.
+- **Recommended: Northflank Sandbox.** Free, 2 always-on services, no sleeping, up to $20/mo of resources; a card is required at signup (anti-abuse). Steps are in `deploy/northflank.md`.
 - **Fallback: Render free** (`render.yaml`). It spins down after 15 min without inbound traffic, so it needs the optional pg_cron ping in `supabase/migrations/9001_keepalive_optional.sql`, which uses about 744 of the 750 free hours per month.
 
 Comparison and sources: `/docs#hosting`.

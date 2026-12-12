@@ -88,7 +88,15 @@ export async function syncAndGrade() {
       const sig = await sendAndConfirmTransaction(conn, tx, [attester], { commitment: "confirmed" });
       callStats.resolved++;
       log("call resolved", pda, decision, sig);
-      await ingestSafe("pod_calls", [{ pda, status: decision.status, resolve_sig: sig, resolved_at: new Date().toISOString(), exit_price: exit || null, ret_bps: retBps, updated_at: new Date().toISOString() }], "pda");
+      const resolvedRow = {
+        ...row(
+          pda,
+          { ...c, status: decision.status, resolvedAt: Math.floor(Date.now() / 1000), exitPriceE12: toE12(exit), retBps },
+          syms.get(c.mint) ?? null,
+        ),
+        resolve_sig: sig,
+      };
+      await ingestSafe("pod_calls", [resolvedRow], "pda");
     } catch (e) {
       callStats.lastError = (e as Error).message.slice(0, 200);
       log("resolve failed", pda, callStats.lastError);

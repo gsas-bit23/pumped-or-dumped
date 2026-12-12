@@ -118,6 +118,7 @@ export async function studySummary() {
   return {
     total: all.length,
     live: live.length,
+    liveJudged: judged.filter((r) => r.source === "live").length,
     backfill: all.length - live.length,
     judged: judged.length,
     pumped: judged.filter((r) => r.verdict === "PUMPED").length,
@@ -139,6 +140,7 @@ export async function studySummary() {
       heliusFirstPct: lags.length ? (lags.filter((x) => x >= 0).length / lags.length) * 100 : null,
     },
     recent: all.slice(0, 40),
+    recentJudged: judged.slice(0, 40),
     updatedAt: new Date().toISOString(),
   };
 }

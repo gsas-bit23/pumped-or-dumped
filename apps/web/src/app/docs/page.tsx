@@ -211,7 +211,7 @@ export default async function Docs() {
 
       <H id="hosting">Hosting the worker</H>
       <ul className="list-disc pl-5 text-sm">
-        <li><b>Recommended: Northflank Sandbox</b> — 2 always-on services, no sleeping, no card (<a className="underline" href="https://northflank.com/pricing" target="_blank" rel="noreferrer">pricing</a>). Uses <Code>apps/worker/Dockerfile</Code>; steps in <Code>deploy/northflank.md</Code>.</li>
+        <li><b>Recommended: Northflank Sandbox</b> — 2 always-on services, no sleeping, up to $20/mo of resources, card required at signup (<a className="underline" href="https://northflank.com/pricing" target="_blank" rel="noreferrer">pricing</a>). Uses <Code>apps/worker/Dockerfile</Code>; steps in <Code>deploy/northflank.md</Code>.</li>
         <li>Render free web service: spins down after 15 min without <i>inbound</i> traffic (outbound sockets don&apos;t count), 750 free instance-hours/month (<a className="underline" href="https://render.com/docs/free" target="_blank" rel="noreferrer">docs</a>). Works with a pg_cron + pg_net ping every 10 min (≈744 h/month). <Code>render.yaml</Code> included.</li>
         <li>Koyeb free instance: scales to zero after 1 h without traffic, cannot be disabled (<a className="underline" href="https://www.koyeb.com/docs/run-and-scale/scale-to-zero" target="_blank" rel="noreferrer">docs</a>) — needs a pinger too.</li>
         <li>Cloudflare Durable Objects (free): 13,000 GB-s/day fits one 128 MB object 24/7, but outbound connections keep an object alive for max 15 min each (<a className="underline" href="https://developers.cloudflare.com/durable-objects/platform/pricing" target="_blank" rel="noreferrer">pricing</a>) and the worker would need a rewrite.</li>

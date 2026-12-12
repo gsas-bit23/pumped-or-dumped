@@ -130,7 +130,12 @@ export default async function Study() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="card p-4">
-          <h2 className="display mb-2 text-xl">Latest graduates</h2>
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="display text-xl">Latest judged graduates</h2>
+            <span className="text-xs text-mute">
+              {s.liveJudged} live judged · {Math.max(0, s.live - s.liveJudged)} live awaiting 1h
+            </span>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -145,11 +150,13 @@ export default async function Study() {
                 </tr>
               </thead>
               <tbody>
-                {s.recent.slice(0, 25).map((g) => (
+                {s.recentJudged.slice(0, 25).map((g) => (
                   <tr key={g.mint} className="border-t border-line/60">
                     <td className="py-1.5">
                       <Link href={`/t/${g.mint}`} className="flex items-center gap-2 hover:text-lime">
-                        <TokenLogo image={g.image} mint={g.mint} symbol={g.symbol} size={24} />${sym(g.symbol).slice(0, 14)}
+                        <TokenLogo image={g.image} mint={g.mint} symbol={g.symbol} size={24} />
+                        <span>${sym(g.symbol).slice(0, 14)}</span>
+                        {g.source === "live" && <span className="rounded bg-lime/15 px-1 text-[10px] font-bold text-lime">LIVE</span>}
                       </Link>
                     </td>
                     <td className="num text-xs text-mute">{dur(g.ttg_s)}</td>
