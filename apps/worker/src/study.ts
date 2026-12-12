@@ -7,7 +7,7 @@ import { cg } from "./cg-rest.ts";
 import { select, ingestSafe, kvGet, kvSet } from "./db.ts";
 import { env, log, sleep } from "./env.ts";
 import { getMultipleAccounts } from "./helius.ts";
-import { pumpCurvePda } from "./enrich.ts";
+import { pumpCurvePda, requestAsset } from "./enrich.ts";
 import { level } from "./usage.ts";
 
 export const studyStats = { checks: 0, stage: [0, 0, 0, 0, 0], noData: 0, backfill: { credits: 0, added: 0, hour: 0, done: false } as Record<string, unknown> };
@@ -164,7 +164,7 @@ interface BackfillState {
   hours: number[];
   done: boolean;
 }
-const BF_HOURS: number[] = Array.from({ length: 48 }, (_, i) => 25 + i); // pools created 25h..72h ago
+const BF_HOURS: number[] = Array.from({ length: 144 }, (_, i) => 25 + i); // pools created 25h..168h ago (7 days)
 
 async function backfillHour(h: number, st: BackfillState) {
   const spend = () => st.credits++;
@@ -240,14 +240,19 @@ async function backfillHour(h: number, st: BackfillState) {
       }],
       "mint",
     );
-    if (ok) st.added++;
+    if (ok) {
+      st.added++;
+      requestAsset(t.mint).then((a) => {
+        if (a) void ingestSafe("pod_graduations", [{ mint: t.mint, image: a.image, name: a.name, symbol: a.symbol }], "mint");
+      });
+    }
   }
 }
 
 async function backfillLoop(stop: () => boolean) {
   const st: BackfillState = (await kvGet<BackfillState>("backfill").catch(() => null)) ?? { credits: 0, added: 0, hours: [], done: false };
   Object.assign(studyStats.backfill, st);
-  if (st.done || !env.backfillEnabled) return;
+  if (!env.backfillEnabled || BF_HOURS.every((h) => st.hours.includes(h))) return;
   for (const h of BF_HOURS) {
     if (stop()) return;
     if (st.hours.includes(h)) continue;
