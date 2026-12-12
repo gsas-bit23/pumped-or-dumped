@@ -1,0 +1,51 @@
+export const isMint = (s: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+export const short = (s: string, n = 4) => (s.length > 2 * n + 1 ? `${s.slice(0, n)}…${s.slice(-n)}` : s);
+
+export function ago(t: number | string | null | undefined, now = Date.now()): string {
+  if (t == null) return "–";
+  const ms = now - (typeof t === "string" ? Date.parse(t) : t);
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `${h}h${m % 60 ? ` ${m % 60}m` : ""}`;
+  return `${Math.floor(h / 24)}d`;
+}
+export function dur(s: number | null | undefined): string {
+  if (s == null || !isFinite(s)) return "–";
+  s = Math.round(s);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m${String(s % 60).padStart(2, "0")}s`;
+  const h = Math.floor(m / 60);
+  return `${h}h${String(m % 60).padStart(2, "0")}m`;
+}
+export function pct(v: number | null | undefined, digits = 0, sign = false): string {
+  if (v == null || !isFinite(v)) return "–";
+  const s = v.toFixed(digits);
+  return `${sign && v > 0 ? "+" : ""}${s}%`;
+}
+export function ret(v: number | null | undefined): string {
+  if (v == null || !isFinite(v)) return "–";
+  const p = v * 100;
+  return `${p > 0 ? "+" : ""}${Math.abs(p) >= 100 ? p.toFixed(0) : p.toFixed(1)}%`;
+}
+export function usd(v: number | null | undefined): string {
+  if (v == null || !isFinite(v)) return "–";
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(2)}M`;
+  if (v >= 1e3) return `$${(v / 1e3).toFixed(1)}K`;
+  if (v >= 1) return `$${v.toFixed(2)}`;
+  return `$${Number(v.toPrecision(3))}`;
+}
+export function price(p: number | null | undefined): string {
+  if (p == null || !isFinite(p)) return "–";
+  if (p >= 1) return `$${p.toFixed(4)}`;
+  const n = Number(p.toPrecision(3));
+  return n < 1e-4 ? `$${n.toExponential(2)}` : `$${n}`;
+}
+/** Image through an image CDN so slow IPFS gateways never stall the UI. */
+export function img(url: string | null | undefined, size = 96): string | null {
+  if (!url) return null;
+  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${size}&h=${size}&fit=cover&output=webp`;
+}
