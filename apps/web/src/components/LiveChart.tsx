@@ -1,0 +1,100 @@
+"use client";
+import { useEffect, useRef } from "react";
+import {
+  createChart, createSeriesMarkers, CandlestickSeries, HistogramSeries, ColorType, CrosshairMode,
+  type IChartApi, type ISeriesApi, type UTCTimestamp, type SeriesMarker, type Time,
+} from "lightweight-charts";
+
+export type Candle = [number, number, number, number, number, number];
+export interface Mark {
+  t: number; // unix s
+  label: string;
+  color: string;
+  shape: "arrowUp" | "arrowDown" | "circle" | "square";
+  above?: boolean;
+}
+
+function fmtPrice(p: number) {
+  if (!isFinite(p)) return "";
+  if (p >= 1) return p.toFixed(4);
+  if (p === 0) return "0";
+  const n = Number(p.toPrecision(4));
+  return n < 1e-4 ? n.toExponential(2) : String(n);
+}
+
+/** TradingView lightweight-charts: CoinGecko REST history + live 1s candles folded into 1-minute bars. */
+export default function LiveChart({ candles, live, marks }: { candles: Candle[]; live: Candle[]; marks: Mark[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const chart = useRef<IChartApi | null>(null);
+  const series = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const vol = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const markersApi = useRef<ReturnType<typeof createSeriesMarkers<Time>> | null>(null);
+
+  useEffect(() => {
+    if (!box.current) return;
+    const c = createChart(box.current, {
+      autoSize: true,
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#8a97c2", fontFamily: "var(--font-jbmono)", attributionLogo: false },
+      grid: { vertLines: { color: "#152246" }, horzLines: { color: "#152246" } },
+      crosshair: { mode: CrosshairMode.Normal },
+      rightPriceScale: { borderColor: "#22305a", scaleMargins: { top: 0.15, bottom: 0.22 } },
+      timeScale: { borderColor: "#22305a", timeVisible: true, secondsVisible: false },
+      localization: { priceFormatter: fmtPrice },
+    });
+    const s = c.addSeries(CandlestickSeries, {
+      upColor: "#b8f53a", downColor: "#ff3d9a", borderVisible: false, wickUpColor: "#b8f53a", wickDownColor: "#ff3d9a",
+      priceFormat: { type: "custom", formatter: fmtPrice, minMove: 1e-12 },
+      autoscaleInfoProvider: (orig: () => { priceRange: { minValue: number; maxValue: number } | null } | null) => {
+        const r = orig();
+        if (r?.priceRange) r.priceRange.minValue = Math.max(0, r.priceRange.minValue);
+        return r;
+      },
+    });
+    const v = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, color: "#22305a" });
+    c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+    chart.current = c;
+    series.current = s;
+    vol.current = v;
+    markersApi.current = createSeriesMarkers(s, []);
+    return () => {
+      c.remove();
+      chart.current = null;
+    };
+  }, []);
+
+  // full redraw when history or live set changes (live is small: last few minutes)
+  useEffect(() => {
+    const s = series.current, v = vol.current;
+    if (!s || !v) return;
+    const bars = new Map<number, Candle>();
+    for (const k of candles) bars.set(k[0], [...k] as Candle);
+    for (const k of [...live].sort((a, b) => a[0] - b[0])) {
+      const m = Math.floor(k[0] / 60) * 60;
+      const b = bars.get(m);
+      if (!b) bars.set(m, [m, k[1], k[2], k[3], k[4], k[5]]);
+      else {
+        b[2] = Math.max(b[2], k[2]);
+        b[3] = Math.min(b[3], k[3]);
+        b[4] = k[4];
+      }
+    }
+    const all = [...bars.values()].sort((a, b) => a[0] - b[0]);
+    s.setData(all.map((c) => ({ time: c[0] as UTCTimestamp, open: c[1], high: c[2], low: c[3], close: c[4] })));
+    v.setData(all.map((c) => ({ time: c[0] as UTCTimestamp, value: c[5], color: c[4] >= c[1] ? "#2d4a1a" : "#4a1a33" })));
+    if (all.length && candles.length && live.length === 0) chart.current?.timeScale().fitContent();
+    const first = all[0]?.[0] ?? 0, last = all[all.length - 1]?.[0] ?? 0;
+    const ms: SeriesMarker<Time>[] = marks
+      .filter((m) => m.t >= first - 60 && m.t <= last + 60)
+      .map((m) => ({
+        time: (Math.floor(m.t / 60) * 60) as UTCTimestamp,
+        position: (m.above ? "aboveBar" : "belowBar") as "aboveBar" | "belowBar",
+        color: m.color,
+        shape: m.shape,
+        text: m.label,
+      }))
+      .sort((a, b) => (a.time as number) - (b.time as number));
+    markersApi.current?.setMarkers(ms);
+  }, [candles, live, marks]);
+
+  return <div ref={box} className="h-[340px] w-full sm:h-[420px]" />;
+}

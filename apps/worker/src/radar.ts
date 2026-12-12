@@ -363,7 +363,28 @@ export async function flushTokens() {
   await ingestSafe("pod_curve_ticks", ticks, "mint,t");
 }
 
+/** Let velocity decay when a curve stops moving: add a "still here" sample every 5s and recompute. */
+export function refreshVelocities() {
+  const now = Date.now();
+  for (const t of toks.values()) {
+    if (t.status !== "curve" || !t.samples.length) continue;
+    const last = t.samples[t.samples.length - 1];
+    if (now - last.t < 5000) continue;
+    if (!t.tracked && now - t.lastSweepAt > 60_000) continue; // no fresh observation: keep what we measured
+    t.samples.push({ t: now, p: t.progress });
+    if (t.samples.length > 400) t.samples.splice(0, t.samples.length - 400);
+    const v = velocityPctPerMin(t.samples, now, 120_000, 8_000);
+    const e = etaSeconds(t.progress, v);
+    if (v !== t.velocity || e !== t.eta) {
+      t.velocity = v;
+      t.eta = e;
+      if (t.stored) t.dirty = true;
+    }
+  }
+}
+
 export function frame(solUsd: number | null, extra: Record<string, unknown>) {
+  refreshVelocities();
   const now = Date.now();
   while (launchTimes.length && launchTimes[0] < now - 3600_000) launchTimes.shift();
   return {

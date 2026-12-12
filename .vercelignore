@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/.next
+target
+**/target
+.anchor
+.env*
+!.env.example
+**/.env*
+*keypair*.json
+docs/screenshots

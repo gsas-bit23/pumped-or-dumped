@@ -47,5 +47,13 @@ export function price(p: number | null | undefined): string {
 /** Image through an image CDN so slow IPFS gateways never stall the UI. */
 export function img(url: string | null | undefined, size = 96): string | null {
   if (!url) return null;
+  url = ipfsGateway(url);
   return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${size}&h=${size}&fit=cover&output=webp`;
 }
+
+/** Public ipfs.io / dweb gateways rate-limit hard; pump.fun's own Pinata gateway serves the same CIDs fast. */
+export function ipfsGateway(url: string): string {
+  const m = url.match(/^ipfs:\/\/(?:ipfs\/)?(.+)$/) || url.match(/^https?:\/\/(?:ipfs\.io|cf-ipfs\.com|cloudflare-ipfs\.com|dweb\.link|gateway\.pinata\.cloud)\/ipfs\/(.+)$/i);
+  return m ? `https://pump.mypinata.cloud/ipfs/${m[1]}` : url;
+}
+export const sym = (s: string | null | undefined) => (s ? s.replace(/^\$+/, "") : "???");
