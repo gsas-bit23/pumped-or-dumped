@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useId, useState } from "react";
-import { img as cdn } from "@/lib/format";
+import { useId, useState } from "react";
+import { img as proxyImg } from "@/lib/format";
 
 /** Deterministic fallback face colors from the mint (used only when no creator logo is available). */
 function hashHue(s: string) {
@@ -49,21 +49,10 @@ export default function CoinBuddy({
   idle?: boolean;
   className?: string;
 }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    const u = cdn(image, 128);
-    if (!u) return;
-    let alive = true;
-    const im = new Image();
-    im.onload = () => alive && setSrc(u);
-    im.src = u;
-    return () => {
-      alive = false;
-    };
-  }, [image]);
+  // Strip colons and any characters invalid in SVG url(#id) references
+  const uid = useId().replace(/:/g, "x").replace(/[^a-zA-Z0-9_-]/g, "") || "cb";
+  const src = proxyImg(image, 128, mint, symbol);
   const hue = hashHue(mint);
-  const initials = (symbol || "?").replace(/^\$/, "").slice(0, 3).toUpperCase();
   const gold = `url(#g${uid})`;
   return (
     <svg
@@ -105,16 +94,10 @@ export default function CoinBuddy({
         <circle cx="60.5" cy="48" r="31" fill="#b07806" stroke="#0b0f1c" strokeWidth="2.5" />
         <circle cx="64" cy="47" r="31" fill={gold} stroke="#0b0f1c" strokeWidth="2.5" />
         <circle cx="64" cy="47" r="25.5" fill="#d9a21a" stroke="#8a5d05" strokeWidth="1.5" />
-        {src ? (
-          <image href={src} x="41.5" y="24.5" width="45" height="45" clipPath={`url(#c${uid})`} preserveAspectRatio="xMidYMid slice" />
-        ) : (
-          <g clipPath={`url(#c${uid})`}>
-            <rect x="41" y="24" width="46" height="46" fill={`url(#f${uid})`} />
-            <text x="64" y="52" textAnchor="middle" fontSize={initials.length > 2 ? 12 : 15} fontWeight="800" fill="#fff" fontFamily="system-ui">
-              {initials}
-            </text>
-          </g>
-        )}
+        <g clipPath={`url(#c${uid})`}>
+          <rect x="41" y="24" width="46" height="46" fill={`url(#f${uid})`} />
+          <image href={src} x="41.5" y="24.5" width="45" height="45" preserveAspectRatio="xMidYMid slice" />
+        </g>
         <circle cx="64" cy="47" r="22.5" fill="none" stroke="#0b0f1c" strokeWidth="2" />
         <path d="M44 33 A26 26 0 0 1 60 22" stroke="#fff8d6" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.9" />
         <Leg cls="cb-legA" dx={6} gold={gold} />
@@ -128,14 +111,14 @@ export default function CoinBuddy({
   );
 }
 
-/** Static round logo (same image pipeline) for cards and tables. */
+/** Static round logo (same /api/img proxy pipeline) for cards and tables. */
 export function TokenLogo({ image, mint, symbol, size = 40 }: { image: string | null | undefined; mint: string; symbol?: string | null; size?: number }) {
-  const [ok, setOk] = useState(true);
-  const u = cdn(image, size * 2);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const u = proxyImg(image, Math.max(64, size * 2), mint, symbol);
   const hue = hashHue(mint);
-  if (u && ok)
+  if (failedUrl !== u)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={u} alt="" width={size} height={size} onError={() => setOk(false)} className="shrink-0 rounded-full bg-panel2 object-cover ring-2 ring-gold/70" style={{ width: size, height: size }} />;
+    return <img src={u} alt={symbol ? `$${symbol}` : ""} width={size} height={size} onError={() => setFailedUrl(u)} className="shrink-0 rounded-full bg-panel2 object-cover ring-2 ring-gold/70" style={{ width: size, height: size }} />;
   return (
     <span
       className="flex shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white ring-2 ring-gold/70"

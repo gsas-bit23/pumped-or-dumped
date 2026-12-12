@@ -44,11 +44,14 @@ export function price(p: number | null | undefined): string {
   const n = Number(p.toPrecision(3));
   return n < 1e-4 ? `$${n.toExponential(2)}` : `$${n}`;
 }
-/** Image through an image CDN so slow IPFS gateways never stall the UI. */
-export function img(url: string | null | undefined, size = 96): string | null {
-  if (!url) return null;
-  url = ipfsGateway(url);
-  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${size}&h=${size}&fit=cover&output=webp`;
+/** Same-origin image proxy (/api/img) with IPFS gateway fallback chain, CDN cache, and deterministic avatar fallback. */
+export function img(url: string | null | undefined, size = 96, mint?: string, symbol?: string | null): string {
+  const qs = new URLSearchParams();
+  if (url && url.trim()) qs.set("u", url.trim());
+  qs.set("s", String(size));
+  if (mint) qs.set("m", mint);
+  if (symbol) qs.set("sym", sym(symbol).slice(0, 6));
+  return `/api/img?${qs.toString()}`;
 }
 
 /** Public ipfs.io / dweb gateways rate-limit hard; pump.fun's own Pinata gateway serves the same CIDs fast. */

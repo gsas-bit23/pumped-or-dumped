@@ -30,6 +30,8 @@ export interface AssetMeta {
   tokenProgram: string | null;
 }
 const dasQueue = new Map<string, ((m: AssetMeta | null) => void)[]>();
+export const dasStats = { requested: 0, found: 0, withImage: 0 };
+let lastDasLogAt = 0;
 export function requestAsset(mint: string): Promise<AssetMeta | null> {
   return new Promise((res) => {
     if (!dasQueue.has(mint)) dasQueue.set(mint, []);
@@ -55,8 +57,17 @@ export async function dasLoop(stop: () => boolean) {
             tokenProgram: a.token_info?.token_program ?? null,
           }
         : null;
+      dasStats.requested++;
+      if (meta) dasStats.found++;
+      if (meta?.image) dasStats.withImage++;
       for (const cb of cbs[i]) cb(meta);
     });
+    const now = Date.now();
+    if (now - lastDasLogAt >= 60_000 && dasStats.requested > 0) {
+      lastDasLogAt = now;
+      const pct = ((dasStats.withImage / dasStats.requested) * 100).toFixed(1);
+      log("das hit rate", { requested: dasStats.requested, found: dasStats.found, withImage: dasStats.withImage, hitPct: Number(pct) });
+    }
   }
 }
 
