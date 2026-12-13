@@ -24,6 +24,7 @@ export const env = {
   programId: process.env.POD_PROGRAM_ID || "",
   attestKeypairPath: process.env.ATTEST_KEYPAIR_PATH || "",
   attestSecretJson: process.env.ATTEST_SECRET_KEY || "",
+  debugStall: process.env.POD_DEBUG_STALL === "1",
 };
 
 export const CG_REST = "https://pro-api.coingecko.com/api/v3";

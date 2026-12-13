@@ -62,12 +62,12 @@ const q = (a: number[], f: number) => {
 function health() {
   const t = usage.totals();
   return {
-    status: cgws.state === "open" && heliusStd.state === "open" ? "ok" : "degraded",
+    status: cgws.state === "open" && heliusStd.state === "open" && heliusAtlas.state === "open" ? "ok" : "degraded",
     uptime_s: Math.round((Date.now() - startedAt) / 1000),
     sockets: {
-      coingecko: { state: cgws.state, last_msg_s: cgws.lastMsgAt ? Math.round((Date.now() - cgws.lastMsgAt) / 1000) : null, subs: cgws.subs(), connects: cgws.connects },
-      helius: { state: heliusStd.state, subs: heliusStd.size(), msgs: heliusStd.msgs, bytes: heliusStd.bytes, connects: heliusStd.connects },
-      helius_atlas: { state: heliusAtlas.state, subs: heliusAtlas.size(), msgs: heliusAtlas.msgs },
+      coingecko: cgws.health(),
+      helius: heliusStd.health(),
+      helius_atlas: heliusAtlas.health(),
     },
     rates_per_s: usage.rates(),
     credits_today: usage.creditsToday(),
@@ -146,9 +146,29 @@ async function main() {
     if (req.url?.startsWith("/health")) {
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify(health()));
-    } else {
-      res.writeHead(404).end();
+      return;
     }
+    if (env.debugStall && req.method === "POST" && req.url?.startsWith("/debug/stall")) {
+      const ip = req.socket.remoteAddress ?? "";
+      if (ip !== "127.0.0.1" && ip !== "::1" && ip !== "::ffff:127.0.0.1") {
+        res.writeHead(403, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "localhost only" }));
+        return;
+      }
+      const u = new URL(req.url, "http://127.0.0.1");
+      const which = u.searchParams.get("socket") ?? "coingecko";
+      const target = which === "coingecko" ? cgws : which === "helius" ? heliusStd : which === "helius_atlas" ? heliusAtlas : null;
+      if (!target) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "unknown socket" }));
+        return;
+      }
+      const triggered = target.forceStall();
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: true, socket: which, triggered }));
+      return;
+    }
+    res.writeHead(404).end();
   });
   server.listen(env.port, () => log("health on :" + env.port));
 
