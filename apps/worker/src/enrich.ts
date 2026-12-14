@@ -155,7 +155,15 @@ export async function topHolderPct(mint: string, curve: string, tokenProgram: st
       log("ata err", (e as Error).message);
     }
   }
-  const rest = r.value.filter((v) => !excl.has(v.address));
-  if (!rest.length) return 0;
+  // Current pump.fun curves keep their tokens in an account that is not always the derived ATA, so also exclude by
+  // owner (verified Dec 14 2026: top account owned by the curve PDA, not at ata(curve)).
+  const cand = r.value.filter((v) => !excl.has(v.address)).slice(0, 4);
+  if (!cand.length) return 0;
+  const infos = await hrpc<{ value: ({ data: { parsed?: { info?: { owner?: string } } } } | null)[] }>(
+    "getMultipleAccounts", [cand.map((c) => c.address), { encoding: "jsonParsed", commitment: "confirmed" }], 15_000);
+  if (!infos?.value) return null;
+  const skip = new Set([curve, agent].filter(Boolean) as string[]);
+  const rest = cand.filter((_, i) => !skip.has(infos.value[i]?.data?.parsed?.info?.owner ?? ""));
+  if (!rest.length) return null;
   return (Number(rest[0].amount) / supplyRaw) * 100;
 }
