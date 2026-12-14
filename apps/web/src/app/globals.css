@@ -328,3 +328,6 @@ body {
   to { transform: translateX(300%); }
 }
 .loading-bar { animation: loading-bar 1.1s var(--ease-out) infinite; }
+
+/* Stand-alone small links: keep a >=24px tap target (WCAG 2.5.8) without changing the type size. */
+.tap { display: inline-flex; align-items: center; min-height: 24px; }

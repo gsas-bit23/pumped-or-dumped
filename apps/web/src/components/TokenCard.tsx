@@ -17,7 +17,7 @@ const tone: Record<Badge, string> = {
 const iconCls: Record<Badge, string> = {
   good: "bg-pump text-ink",
   warn: "bg-flag text-ink",
-  bad: "bg-dump text-white",
+  bad: "bg-dumpink text-white",
   none: "bg-line text-ink2",
 };
 const icon: Record<Badge, string> = { good: "✓", warn: "!", bad: "✕", none: "?" };
@@ -45,7 +45,7 @@ export function SafetyBadges({ l }: { l: Lane }) {
       <Check b={badgeDev(l.dev)} text={l.dev == null ? "Creator's own buy: not known yet" : <>Creator bought <b className="num">{pct(l.dev, 1)}</b> at launch</>} />
       <Check b={badgeSniper(l.snp)} text={l.snp == null ? "Launch bots: not known yet" : <>Bots grabbed <b className="num">{pct(l.snp, 1)}</b> in the first second</>} />
       <Check b={badgeHolder(l.top)} text={l.top == null ? "Biggest wallet: not known yet" : <>Biggest wallet holds <b className="num">{pct(l.top, 1)}</b></>} />
-      <Check b={speed} text={l.v == null ? "Race speed: measuring…" : <>Racing at <b className="num">{l.v.toFixed(1)}%</b> a minute</>} />
+      <Check b={speed} text={l.v == null ? "Race speed: measuring…" : l.v < -0.05 ? <>Going <b>backwards</b>: more selling than buying</> : l.v < 0.05 ? <><b>Stalled</b>: barely moving right now</> : <>Racing at <b className="num">{l.v.toFixed(1)}%</b> a minute</>} />
       {l.mh && <Check b="warn" text="Mayhem mode: a pump.fun bot trades this coin" />}
     </ul>
   );
@@ -69,13 +69,13 @@ export function ScoreBox({ l }: { l: Lane }) {
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
         <span className="kicker text-ink2">Our quick read</span>
-        <Link href="/study#quick-read" className="text-xs font-semibold text-track underline underline-offset-2">how has it done?</Link>
+        <Link href="/study#quick-read" className="tap text-xs font-semibold text-track underline underline-offset-2">how has it done?</Link>
       </div>
       <div className="grid grid-cols-2 gap-2" role="group" aria-label={`Quick read: leaning ${pump ? "PUMP" : "DUMP"}`}>
         <div className={`rounded-2xl border-[2px] px-2 py-2.5 text-center ${pump ? "border-ink bg-pump text-ink shadow-[0_3px_0_var(--ink)]" : "border-line text-mute"}`}>
           <div className="display text-base sm:text-lg">↗ Leaning PUMP</div>
         </div>
-        <div className={`rounded-2xl border-[2px] px-2 py-2.5 text-center ${!pump ? "border-ink bg-dump text-white shadow-[0_3px_0_var(--ink)]" : "border-line text-mute"}`}>
+        <div className={`rounded-2xl border-[2px] px-2 py-2.5 text-center ${!pump ? "border-ink bg-dumpink text-white shadow-[0_3px_0_var(--ink)]" : "border-line text-mute"}`}>
           <div className="display text-base sm:text-lg">↘ Leaning DUMP</div>
         </div>
       </div>

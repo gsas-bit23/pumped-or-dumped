@@ -28,7 +28,7 @@ export default async function Calls() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-ink2">
-          <a className="underline underline-offset-2" href={`https://explorer.solana.com/address/${POD_PROGRAM_ID.toBase58()}?cluster=devnet`} target="_blank" rel="noreferrer">
+          <a className="tap underline underline-offset-2" href={`https://explorer.solana.com/address/${POD_PROGRAM_ID.toBase58()}?cluster=devnet`} target="_blank" rel="noreferrer">
             POD program {short(POD_PROGRAM_ID.toBase58())}
           </a>
           <CgBadge />
@@ -60,7 +60,7 @@ export default async function Calls() {
                 {lb.map((e, i) => (
                   <tr key={e.caller} className="border-t border-line">
                     <td className="py-2 text-ink2">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
-                    <td><Link className="num underline-offset-2 hover:underline" href={`/calls/${e.caller}`}>{short(e.caller)}</Link></td>
+                    <td><Link className="tap num underline-offset-2 hover:underline" href={`/calls/${e.caller}`}>{short(e.caller)}</Link></td>
                     <td className="num text-right font-medium">{e.accuracy != null ? `${(e.accuracy * 100).toFixed(0)}%` : "–"}</td>
                     <td className="num text-right text-xs"><span className="text-pumpink">{e.won}</span> / <span className="text-dumpink">{e.lost}</span></td>
                     <td className="num text-right text-xs text-ink2">{e.open}</td>

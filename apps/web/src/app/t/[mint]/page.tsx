@@ -73,7 +73,7 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
             {name && <span className="max-w-[16rem] truncate">{name}</span>}
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${graduated ? "bg-flag text-ink" : token?.status === "dead" ? "bg-paper2 text-ink2" : "bg-track text-white"}`}>{status}</span>
             {token?.mayhem && <span className="rounded-full bg-flag/30 px-2.5 py-0.5 text-xs font-bold text-flagink">Mayhem mode</span>}
-            <a className="num text-xs text-track underline underline-offset-2" href={`https://solscan.io/token/${mint}`} target="_blank" rel="noreferrer" title="View on Solscan">
+            <a className="tap num text-xs text-track underline underline-offset-2" href={`https://solscan.io/token/${mint}`} target="_blank" rel="noreferrer" title="View on Solscan">
               {short(mint, 5)}
             </a>
           </div>

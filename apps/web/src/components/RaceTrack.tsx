@@ -47,11 +47,10 @@ function LaneRow({ l, i, onOpen }: { l: Lane; i: number; onOpen: () => void }) {
       <button
         onClick={onOpen}
         className="absolute left-9 top-1.5 z-10 flex min-h-8 max-w-[70%] items-center gap-1.5 rounded-full bg-white py-1 pl-2 pr-2.5 text-ink shadow-[0_2px_0_rgba(0,0,0,.25)] transition-transform hover:-translate-y-0.5"
-        aria-label={`${name}: ${p.toFixed(0)}% to graduation${l.g ? ", graduated" : ""}, quick read leaning ${pump ? "pump" : "dump"}. Open details`}
       >
         <span className={`shrink-0 text-[11px] leading-none ${pump ? "text-pumpink" : "text-dumpink"}`} aria-hidden>{pump ? "▲" : "▼"}</span>
         <span className="display truncate text-[13px] sm:text-sm">{name}</span>
-        <span className="num text-sm font-medium">{p.toFixed(0)}%</span>
+        <span className="num text-sm font-medium">{p.toFixed(0)}%<span className="sr-only"> to graduation{l.g ? ", graduated" : ""}, quick read leaning {pump ? "pump" : "dump"}. Open details</span></span>
       </button>
       {/* runway: trail + runner (translateX in % of the runway width) */}
       <div className="absolute bottom-5 left-9 right-7 sm:right-9" style={{ height: "var(--runner)" }}>

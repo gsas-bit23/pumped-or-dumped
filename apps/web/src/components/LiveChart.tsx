@@ -17,7 +17,8 @@ export interface Mark {
 function fmtPrice(p: number) {
   if (!isFinite(p)) return "";
   if (p >= 1) return p.toFixed(4);
-  if (p === 0) return "0";
+  if (Math.abs(p) < 1e-15) return "0";
+  if (p < 0) return ""; // margin below zero: no negative prices on the axis
   const n = Number(p.toPrecision(4));
   return n < 1e-4 ? n.toExponential(2) : String(n);
 }

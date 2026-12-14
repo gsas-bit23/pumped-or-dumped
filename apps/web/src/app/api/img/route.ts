@@ -301,6 +301,22 @@ function avatarResponse(seed: string, symbol: string | null, size: number, reaso
   });
 }
 
+/** Shrink a fetched logo to the requested square size as WebP (a 2 MB PNG becomes a few KB).
+ *  sharp ships with Next; if it can't load, the original bytes are served unchanged. */
+async function shrink(body: Uint8Array, contentType: string, size: number): Promise<{ body: Uint8Array; contentType: string }> {
+  if (contentType.startsWith("image/svg") || body.byteLength < 12 * 1024) return { body, contentType };
+  try {
+    const sharp = (await import("sharp")).default;
+    const out = await sharp(body, { animated: false, limitInputPixels: 40_000_000 })
+      .resize(size, size, { fit: "cover", withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toBuffer();
+    return out.byteLength < body.byteLength ? { body: new Uint8Array(out), contentType: "image/webp" } : { body, contentType };
+  } catch {
+    return { body, contentType };
+  }
+}
+
 export async function GET(req: NextRequest) {
   const rl = limited(req, "img", 400);
   if (rl) return rl;
@@ -328,10 +344,11 @@ export async function GET(req: NextRequest) {
     try {
       const hit = await fetchImageCandidate(candidate, Math.min(PER_ATTEMPT_MS, remaining));
       if (hit) {
-        return new Response(Buffer.from(hit.body), {
+        const small = await shrink(hit.body, hit.contentType, size);
+        return new Response(Buffer.from(small.body), {
           status: 200,
           headers: {
-            "Content-Type": hit.contentType,
+            "Content-Type": small.contentType,
             "Cache-Control": "public, max-age=86400, s-maxage=86400, immutable",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'; sandbox",

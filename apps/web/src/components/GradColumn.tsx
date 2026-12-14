@@ -84,7 +84,7 @@ export default function GradColumn({ initial, initialVerdicts = [] }: { initial:
         </>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <Link href="/study" className="text-sm font-bold text-track underline underline-offset-2">All results →</Link>
+        <Link href="/study" className="tap text-sm font-bold text-track underline underline-offset-2">All results →</Link>
         <CgBadge />
       </div>
     </aside>

@@ -7,7 +7,7 @@ export default function Ticker({ rows }: { rows: GradRow[] }) {
   const items = rows.map((g) => (
     <span key={g.mint} className="flex shrink-0 items-center gap-2 px-4">
       <span className="display text-sm">${sym(g.symbol).slice(0, 12)}</span>
-      <span className={`rounded px-1.5 text-[11px] font-black ${g.verdict === "PUMPED" ? "bg-pump text-ink" : "bg-dump text-white"}`}>{g.verdict}</span>
+      <span className={`rounded px-1.5 text-[11px] font-black ${g.verdict === "PUMPED" ? "bg-pump text-ink" : "bg-dumpink text-white"}`}>{g.verdict}</span>
       <span className="num text-sm">{ret(g.ret_1h)}</span>
       <span className="text-white/40" aria-hidden>◆</span>
     </span>

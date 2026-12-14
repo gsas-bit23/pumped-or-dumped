@@ -16,18 +16,18 @@ export default function MiniTrack({ initial }: { initial: Frame | null }) {
         <span className="text-flag">100% 🎓</span>
       </div>
       <div className="checker absolute bottom-3 right-3 top-9 w-4 rounded-sm" aria-hidden />
-      <ol className="relative">
+      <ol className="relative h-[264px]">
         {lanes.length === 0 && <li className="py-16 text-center text-sm text-white/85">Connecting to the race…</li>}
         {lanes.map((l, i) => {
           const pump = laneScore(l).call === "LIKELY PUMP";
           const p = Math.max(0, Math.min(100, l.p));
           return (
-            <li key={l.m} className={`relative h-[66px] ${i ? "lane-line" : ""}`}>
+            <li key={l.m} className={`lane-move absolute inset-x-0 top-0 h-[66px] ${i ? "lane-line" : ""}`} style={{ transform: `translate3d(0,${i * 66}px,0)` }}>
               <span className="absolute left-0 top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white/70 text-[10px] font-extrabold" aria-hidden>{i + 1}</span>
-              <Link href={`/t/${l.m}`} className="absolute left-7 top-1.5 z-10 flex max-w-[75%] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-ink" aria-label={`$${sym(l.s)} ${p.toFixed(0)}% to graduation`}>
+              <Link href={`/t/${l.m}`} className="absolute left-7 top-1.5 z-10 flex max-w-[75%] items-center gap-1 min-h-6 rounded-full bg-white px-2 py-0.5 text-ink">
                 <span className={`shrink-0 text-[10px] leading-none ${pump ? "text-pumpink" : "text-dumpink"}`} aria-hidden>{pump ? "▲" : "▼"}</span>
                 <span className="display truncate text-xs">${sym(l.s).slice(0, 10)}</span>
-                <span className="num text-xs">{p.toFixed(0)}%</span>
+                <span className="num text-xs">{p.toFixed(0)}%<span className="sr-only"> to graduation</span></span>
               </Link>
               <div className="absolute bottom-1 left-7 right-6 h-[44px]" aria-hidden>
                 <div className="absolute inset-x-0 bottom-[2px] h-1 overflow-hidden rounded-full bg-white/10">

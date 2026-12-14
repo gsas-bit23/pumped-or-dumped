@@ -80,7 +80,7 @@ export default async function Study() {
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <Link href="/docs#rule" className="font-semibold text-track underline underline-offset-2">How we judge</Link>
+          <Link href="/docs#rule" className="tap font-semibold text-track underline underline-offset-2">How we judge</Link>
           <CgBadge />
         </div>
       </header>
@@ -221,7 +221,7 @@ export default async function Study() {
           <section className="card p-4 text-xs text-ink2" aria-label="About the sample">
             <div className="mb-1 font-bold text-ink">About the sample</div>
             {s.live.toLocaleString()} graduations watched live by POD · {s.backfill.toLocaleString()} from history (PumpSwap pools found via CoinGecko, each checked on-chain) ·{" "}
-            <Link href="/docs#study" className="font-semibold text-track underline">method</Link>
+            <Link href="/docs#study" className="tap font-semibold text-track underline">method</Link>
           </section>
         </div>
       </div>

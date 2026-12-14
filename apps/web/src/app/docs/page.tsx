@@ -142,7 +142,7 @@ export default async function Docs() {
       </div>
 
       <H id="sources">Data sources (every endpoint)</H>
-      <div className="card overflow-x-auto p-3">
+      <div className="card overflow-x-auto p-3" tabIndex={0} role="region" aria-label="Data sources table">
         <table className="w-full min-w-[560px] text-sm">
           <thead><tr className="text-left text-xs text-mute"><th className="py-1">Source</th><th>What</th><th>Powers</th></tr></thead>
           <tbody className="[&_td]:border-t [&_td]:border-line [&_td]:py-1.5 [&_td]:pr-3 [&_td]:align-top">
@@ -237,7 +237,7 @@ export default async function Docs() {
         <li>One G4 subscription (~0.8 msg/s), G5 capped to the 12 lanes, G2/G3 only for watched tokens (≤5, TTL). REST cached in Supabase (chart history 30 s).</li>
         <li>Kill-switch <Code>CG_DAILY_CREDIT_CAP</Code> (default 25,000/day): at 80% G5 is dropped; at 100% G5/G2/G3 are dropped and REST serves cache only. G4 always stays.</li>
       </ul>
-      <div className="card overflow-x-auto p-3">
+      <div className="card overflow-x-auto p-3" tabIndex={0} role="region" aria-label="CoinGecko usage by day">
         <table className="num w-full text-xs">
           <thead><tr className="text-left text-mute"><th>day (UTC)</th><th>source</th><th className="text-right">WS msgs</th><th className="text-right">REST</th><th className="text-right">credits</th></tr></thead>
           <tbody>

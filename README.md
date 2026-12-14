@@ -1,43 +1,91 @@
 # POD — Pumped or Dumped
 
-**A live race of every pump.fun memecoin climbing its bonding curve, plus a survival study of what graduates really do next. Built on CoinGecko API × Solana.**
+**Before you ape a pump.fun coin, watch the race and see how graduates usually end up.**
 
-Superteam *Long Tail* hackathon (CoinGecko API × Solana) · **Analytics, Data & Media** track.
-Everything in this repository was built from **Dec 1 2026** during the Long Tail hackathon; this fresh repo was created on **Dec 13 2026**.
+POD is a free web app for people new to memecoins. Every new pump.fun coin is a runner on a live race track, and its spot on the track shows how close it is to "graduating" (filling its bonding curve). Once a coin graduates, POD waits one hour and stamps it **PUMPED** or **DUMPED**. Thousands of those stamps add up to an honest answer to the question every newbie has: *"what usually happens after this?"*
 
-| Race (home) | Token card |
+Superteam *Long Tail* hackathon (CoinGecko API × Solana) · **Consumer Apps** track.
+Everything in this repository was built during the hackathon: the first commit is dated **Dec 12 2026, 22:34 UTC** (`git log --reverse`).
+
+| Live race (home) | Coin page |
 |---|---|
-| ![race](docs/screenshots/race.png) | ![card](docs/screenshots/card.png) |
-| **Token page** | **Survival study** |
-| ![token](docs/screenshots/token.png) | ![study](docs/screenshots/study.png) |
-| **Graduation calls (devnet)** | **Mobile race** |
-| ![calls](docs/screenshots/calls.png) | ![mobile](docs/screenshots/mobile.png) |
+| ![race](docs/screenshots/race.png) | ![token](docs/screenshots/token.png) |
+| **Results: how graduates end up** | **Phone** |
+| ![study](docs/screenshots/study.png) | ![mobile](docs/screenshots/mobile.png) |
 
-## What it does
+## How to use POD
 
-- **Race (`/`)**: each lane is a live pump.fun bonding curve. A gold **coin buddy** (our own SVG sprite, with the token's creator-uploaded logo on its face) runs from 0% to the checkered **100% GRADUATED** line at the true on-chain curve fill. It sprints faster when the curve fills faster, and dives across the line with confetti on graduation. Lanes = the 12 curves with the shortest ETA.
-- **Just graduated**: every pump.fun graduation with a **PUMPED / DUMPED** stamp from CoinGecko post-graduation candles ("pending" until 1h has passed), plus a measured *"Helius saw it X s before CoinGecko"*.
-- **Token card**: curve %, age, buyers, safety badges (mint/freeze authority, dev buy, sniper share, top holder, fill speed, Mayhem mode) and a transparent **Likely PUMP / Likely DUMP** score; the formula is on `/docs#score`.
-- **Token page (`/t/[mint]`)**: TradingView lightweight-chart from CoinGecko OHLCV REST plus live CoinGecko 1s candles (G3) and a trade tape (G2), streamed only while someone is viewing. Markers for launch, graduation and dev sells. Post-graduation returns vs cohort medians. "Call it" on devnet.
-- **Survival study (`/study`)**: survival curve, 1h-return distribution, and slices by time-to-graduate, sniper share, dev buy, curve buyers and Mayhem mode, from live graduations plus an on-chain-verified backfill. OG share cards for the study and for every token.
-- **Graduation calls (`/calls`)**: signed-in wallets call PUMPED / DUMPED / GRADUATES ≤30M on a curve token. The call is a PDA in our **devnet Anchor program**: the user signs and pays, and the POD attest authority co-signs the CoinGecko entry price. The worker grades calls with the same rule and writes `resolve_call` on-chain. Leaderboard plus per-wallet pages with Explorer links.
+1. **Watch the race.** Open the home page. Each runner is a brand-new pump.fun coin. The further right, the closer it is to graduating. ▲ or ▼ on its name tag is our quick read.
+2. **Tap a runner** (or paste any pump.fun coin address or link into the box at the top). You get a plain-words safety check: can the creator still mint more coins or freeze yours, how much did the creator and launch bots buy, how fast is it filling.
+3. **Open the coin page** for the live price chart and trades. Once a coin has graduated, the page shows its PUMPED / DUMPED stamp and how it moved after 5 minutes, 1 hour, 6 hours and 24 hours.
+4. **Check Results** (`/study`) before you buy: what share of graduates were up one hour later, and whether things like graduating fast or heavy bot buying change the odds.
+5. **Practice a call (optional, free).** Sign in with a Solana wallet (just a signature), grab free devnet SOL from [faucet.solana.com](https://faucet.solana.com), and call PUMPED, DUMPED or FAST FINISH on a coin that is still racing. Calls live on Solana **devnet**: no real money, ever. The leaderboard is on `/calls`.
+
+Nothing here is financial advice. Most coins never graduate, and most graduates fall.
+
+## What's in the app
+
+| Page | What you see |
+|---|---|
+| `/` | Hero with a mini race and real recent results, the full live race (Supabase Realtime), "Just graduated" and "Latest results" columns, and a scroll-driven wall of real recent stamps with the overall PUMPED share. |
+| `/t/[mint]` | Race status, safety check, our quick read (a transparent points score), a CoinGecko price chart with live 1-second candles and a live trade list (streamed only while someone is viewing), after-graduation returns vs a typical graduate, and the devnet call panel. |
+| `/study` | "How graduates end up": PUMPED vs DUMPED split, survival curve, spread of 1-hour returns, "does anything make a difference?" slices, the latest judged coins, and an honest backtest of the quick read. |
+| `/calls`, `/calls/[wallet]` | Devnet call leaderboard and each wallet's calls, with Solana Explorer links for every on-chain call and grade. |
+| `/docs` | Newbie guide, glossary, safety-check meanings, then "under the hood": data sources, race math, the PUMPED rule, study method, limits. |
+
+Also: a share card (Open Graph image) for every page and coin, `robots.txt`, `sitemap.xml`, and themed 404, error and loading screens. Motion uses GSAP + ScrollTrigger, Lenis and motion, all lazy-loaded. Anyone with *reduce motion* switched on gets a static page.
 
 ## The rule (used everywhere)
 
-> Entry **p0** = open of the first 1-minute CoinGecko candle of the post-graduation pool. A graduate is **PUMPED** if the CoinGecko close **1 hour after graduation** is above p0, otherwise **DUMPED**. No candles means pending / no data.
+> Entry **p0** = open of the first 1-minute CoinGecko candle of the coin's new market after graduating. A graduate is **PUMPED** if the CoinGecko close **1 hour after graduation** is above p0, otherwise **DUMPED**. No candles means pending / no data.
+
+## How CoinGecko API is used
+
+CoinGecko is the core data source: it finds every launch and graduation, and supplies every price, candle and trade POD shows. Every screen with data carries a "Data by Coingecko API" link to [coingecko.com/en/api](https://www.coingecko.com/en/api).
+
+| Endpoint / channel | Used for | Budget design |
+|---|---|---|
+| WS `OnchainNewToken` (G4), solana, `launchpad_new` + `launchpad_graduated` | the race's runners (~1 launch/s) and graduation times | one subscription, always on |
+| WS `OnchainPoolStats` (G5) | buyers vs sellers (5m) for the race lanes, an input to the quick read | capped to 12 pools; dropped at 80% of the daily cap |
+| WS `OnchainTrade` (G2) | live trade list, creator-sold markers | **only** coins someone is viewing (≤5, 90s TTL) |
+| WS `OnchainOHLCV` (G3, 1s) | live chart candles | same on-demand rule |
+| REST `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | chart history; returns at +5m/+1h/+6h/+24h for every graduate | cached in Supabase (30s); 3 calls per graduation |
+| REST `/onchain/networks/solana/pools/multi/{addrs}` | 24h buyers on race coins, liquidity at graduation and +24h, creation time (backfill) | 30 pools per call |
+| REST `/onchain/pools/megafilter` (dexes=pumpswap) | study backfill (PumpSwap pools 25h–7d old) | ≤30k credits total |
+| REST `/onchain/networks/solana/tokens/{mint}/pools` | a graduate's new market when G4 had none | rare |
+| REST `/onchain/simple/networks/solana/token_price/{mint}`, `/simple/price` | call entry price, SOL/USD | cached 15s / 5 min |
+| REST `/key` | hourly credit check | 24/day |
+
+The worker counts every WS message (0.1 credit) and REST call (1 credit). It writes daily totals to `pod_usage` (the web server's cached REST calls count too) and exposes them on `/api/health` and `/docs#budget`. The **kill-switch** `CG_DAILY_CREDIT_CAP` (default 25,000) drops G5 at 80%. At 100% it drops G5/G2/G3 and REST serves cache only. G4 always stays on.
+
+## How Solana is used
+
+- **Helius, mainnet, read-only:**
+  - `accountSubscribe` on up to 150 pump.fun bonding-curve accounts. This gives the true curve %, amount raised, price, speed, finish ETA and the `complete` flag. POD also decodes the curve's quote mint, so a coin priced in WBTC or USDC shows "Raised so far" in that token, not as fake SOL.
+  - `getMultipleAccounts` sweeps fresh launches and reads mint/freeze authority.
+  - `logsSubscribe` on the pump.fun migration authority catches every graduation.
+  - DAS `getAssetBatch` / `getAsset` gives the coin's logo, name and symbol.
+  - `getSignaturesForAddress` + `getTransaction` over the first slots give the creator buy and launch-bot share.
+  - `getTokenLargestAccounts` gives the biggest holder. It excludes accounts owned by the bonding curve itself.
+  - Enhanced WS `transactionSubscribe` on viewed coins gives chain-side timestamps for the latency notes in `/docs#latency`.
+- **Devnet program** [`Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt`](https://explorer.solana.com/address/Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt?cluster=devnet) (Anchor 0.32, `programs/pod`):
+  - `init_config`: attest authority `4pHAz6tGw69xFHGKyQETkdBEBMaUKDymUeDafj4EJybq`, config PDA [`FMyYstKW…`](https://explorer.solana.com/address/FMyYstKWkZwVgvRoNVTvWYdHXtf4ziKmCkF4zcKFwYw1?cluster=devnet).
+  - `make_call(mint, kind, horizon_s, entry_price_e12, progress_bps, attested_at)`: the user signs and pays devnet SOL, and the POD attest authority co-signs the CoinGecko entry price. Attestations older than 120s are rejected. It creates Call PDA `["call", caller, mint, kind]`.
+  - `resolve_call(status, exit_price_e12, ret_bps)`: attest authority only; the worker's grader writes it using the same PUMPED rule.
+- **Wallet sign-in:** Wallet Standard (Phantom/Solflare/Backpack…) signs a nonce message. The server verifies it with tweetnacl and stores it in an httpOnly HMAC cookie. No transaction, no spending.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   subgraph Sources
-    CGWS["CoinGecko WebSocket<br/>G4 new tokens + graduations<br/>G5 pool stats (lanes)<br/>G2 trades / G3 1s OHLCV (viewed tokens)"]
+    CGWS["CoinGecko WebSocket<br/>G4 new tokens + graduations<br/>G5 pool stats (lanes)<br/>G2 trades / G3 1s OHLCV (viewed coins)"]
     CGR["CoinGecko REST<br/>pool OHLCV · pools/multi · megafilter · token_price · /key"]
-    HEL["Helius (Solana mainnet, read-only)<br/>accountSubscribe curves · logsSubscribe migrations<br/>DAS getAssetBatch · RPC · Enhanced WS"]
+    HEL["Helius (Solana mainnet, read-only)<br/>accountSubscribe curves · logsSubscribe migrations<br/>DAS · RPC · Enhanced WS"]
   end
-  W["POD worker (Node 24)<br/>race state · velocity/ETA · graduation race<br/>enrichment · survival study · call grader<br/>credit kill-switch · /health"]
+  W["POD worker (Node 24)<br/>race state · speed/ETA · graduations<br/>safety checks · study · call grader<br/>credit kill-switch · /health"]
   DB[("Supabase Postgres + Realtime<br/>pod_* tables, RLS read-only<br/>writes via secret-checked RPC")]
-  WEB["Next.js on Vercel<br/>race · token · study · calls · docs · OG"]
+  WEB["Next.js on Vercel<br/>race · coin · results · calls · guide · OG"]
   P["Solana devnet program<br/>make_call / resolve_call"]
   U(("Browser + wallet"))
   CGWS --> W
@@ -53,96 +101,55 @@ flowchart LR
   P -->|getProgramAccounts| W
 ```
 
-## How the CoinGecko API is used
+## Method notes (full version on `/docs`)
 
-| Endpoint / channel | Used for | Budget design |
-|---|---|---|
-| WS `OnchainNewToken` (G4), solana, `launchpad_new` + `launchpad_graduated` | race universe (~1 launch/s), graduation timestamps for the CoinGecko-vs-Helius lag | one subscription, always on (~7k credits/day) |
-| WS `OnchainPoolStats` (G5) | buyers vs sellers (5m) for the ≤12 race lanes, score input | capped to 12 pools; dropped at 80% of the daily cap |
-| WS `OnchainTrade` (G2) | trade tape, dev-sell markers, trade latency vs Helius | **only** pools someone is viewing (≤5, 90s TTL) |
-| WS `OnchainOHLCV` (G3, 1s) | live chart candles | same on-demand rule |
-| REST `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | chart history; study returns at +5m/+1h/+6h/+24h | cached in Supabase (30s); 3 calls per graduation |
-| REST `/onchain/networks/solana/pools/multi/{addrs}` | 24h buyers on lane curves, liquidity at graduation / +24h, token creation time (backfill) | 30 pools per credit |
-| REST `/onchain/pools/megafilter` (dexes=pumpswap) | study backfill (PumpSwap pools 25h–7d old) | ≤30k credits total; used ~5k |
-| REST `/onchain/networks/solana/tokens/{mint}/pools` | post-graduation pool when G4 had none | rare |
-| REST `/onchain/simple/networks/solana/token_price/{mint}`, `/simple/price` | call entry price, SOL/USD | cached 15s / 5 min |
-| REST `/key` | hourly credit check | 24/day |
+- **Curve %** = 1 − realTokenReserves / 793.1M. Byte 81 of the curve flags pump.fun **Mayhem mode** (2B supply; the 1B agent allocation is excluded from bot and holder stats). Bytes 83–115 hold the quote mint (all zeros = SOL).
+- **Speed** = least-squares slope of curve % over the last 120s. **Finish in** = (100 − %) / speed.
+- **Launch bots** = non-creator wallets that received coins in the creation slot and the next slot. **Creator buy** = the creator's coins in those slots.
+- **Study:** live graduations are checked at +6m (liquidity), +62m (p0, +5m, +1h, peak, drawdown, stamp), +6h and +24h. The backfill takes PumpSwap pools from the CoinGecko megafilter and keeps a pool only if the pump.fun curve for its coin is `complete` on-chain. About 7% of graduates show >+1000% at one hour; these were checked against the canonical pool and are real, so medians are used everywhere.
+- **Our quick read:** start at 50 and add or subtract fixed points for speed, buy/sell flow, launch bots, creator buy, biggest holder and authorities. Above 50 means leaning PUMP. Thresholds are in `packages/shared/src/rules.ts`, and the honest backtest is on `/study#quick-read`.
 
-The worker counts every WS message (0.1 credit) and REST call (1 credit), writes daily totals to `pod_usage` (the web server's cached REST calls count too), and exposes them on `/api/health` and `/docs#budget`. **Kill-switch** `CG_DAILY_CREDIT_CAP` (default 25,000): at 80% G5 is dropped; at 100% G5/G2/G3 are dropped and REST serves cache only. G4 always stays.
+## Safety and limits
 
-## How Solana is used
-
-- **Helius, mainnet read-only**:
-  - `accountSubscribe` on up to 150 pump.fun bonding-curve accounts gives the true curve %, SOL raised, price, velocity, ETA and the `complete` flag.
-  - `getMultipleAccounts` sweeps fresh launches and reads mint/freeze authority.
-  - `logsSubscribe` on the pump.fun migration authority catches every graduation.
-  - DAS `getAssetBatch` fetches the creator logo, name and symbol.
-  - `getSignaturesForAddress` + `getTransaction` over the first slots give dev buy and sniper share.
-  - `getTokenLargestAccounts` gives the top holder.
-  - Enhanced WS `transactionSubscribe` on viewed pools gives chain-side timestamps for the trade latency race.
-- **Devnet program** [`Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt`](https://explorer.solana.com/address/Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt?cluster=devnet) (Anchor 0.32, `programs/pod`):
-  - `init_config`: attest authority `4pHAz6tGw69xFHGKyQETkdBEBMaUKDymUeDafj4EJybq`, config PDA [`FMyYstKW…`](https://explorer.solana.com/address/FMyYstKWkZwVgvRoNVTvWYdHXtf4ziKmCkF4zcKFwYw1?cluster=devnet).
-  - `make_call(mint, kind, horizon_s, entry_price_e12, progress_bps, attested_at)`: the user signs and pays; the attest authority co-signs; attestations older than 120s are rejected. Creates Call PDA `["call", caller, mint, kind]`.
-  - `resolve_call(status, exit_price_e12, ret_bps)`: attest authority only; written by the worker's grader.
-- **Wallet sign-in**: Wallet Standard (Phantom/Solflare/Backpack) signs a nonce message, which is verified with tweetnacl and stored in an httpOnly HMAC cookie. No transaction.
-
-## Methodology (short; full version on `/docs`)
-
-- **Curve %** = 1 − realTokenReserves / 793.1M. Verified live: `virtualToken − realToken` is a constant 279.9M on every curve. Byte 81 of the curve flags pump.fun **Mayhem mode** (2B supply; 1B agent allocation excluded from sniper and holder stats).
-- **Velocity** = least-squares slope of curve % over the last 120s; **ETA** = (100 − %) / velocity.
-- **Snipers** = non-creator wallets receiving tokens in the creation slot and the next slot; **dev buy** = the creator's tokens in those slots.
-- **Study**:
-  - Live graduations are checked at +6m (liquidity), +62m (p0, +5m, +1h, peak, drawdown, verdict), +6h and +24h.
-  - Backfill covers PumpSwap pools from the CoinGecko megafilter (25h–7d old). A pool is kept only if the pump.fun curve PDA for its base mint is `complete` on-chain.
-  - Sanity check: the cohort's median p0 matches the theoretical final curve price.
-- **Likely score**: start at 50, then add or subtract fixed points for speed, buy/sell flow, snipers, dev buy, top holder and authorities. Thresholds are in `packages/shared/src/rules.ts`.
+- Every API route that reaches CoinGecko, Solana or Supabase writes is rate-limited per IP: chart history 30/min, watch 12/min, call prepare 8/min, call confirm 12/min, sign-in nonce 20/min, sign-in verify 12/min, health 30/min. Inputs (mints, PDAs, signatures) are validated before any network call.
+- API keys (CoinGecko, Helius) and secrets are server-side only. The browser only gets the Supabase anon key, and Row-Level Security makes it read-only.
+- The race covers pump.fun only; Meteora DBC launches are seen but not raced. Up to 150 curves are push-tracked at a time.
+- Backfill rows have no creator, bot or buyer data.
+- The quick read is a heuristic, not advice. Calls are devnet only, with nothing of value at stake.
 
 ## Repo layout
 
 ```
-apps/web          Next.js 16 (App Router, Tailwind 4) — UI, API routes, OG images
+apps/web          Next.js 16 (App Router, Tailwind 4): UI, API routes, OG images
 apps/worker       Node 24 TypeScript worker (runs .ts directly) + Dockerfile
-packages/shared   curve math, PUMPED rule, call grading, score, budget, devnet program client (+ tests)
+packages/shared   curve math, PUMPED rule, call grading, quick read, budget, devnet program client (+ tests)
 programs/pod      Anchor program (devnet) + IDL
 supabase/migrations  schema, RPCs, RLS, realtime publication
 deploy/, render.yaml worker hosting
 ```
 
-## Setup
+## Run it yourself
 
-Requirements: Node 24, npm 11; for the program, Anchor 0.32.1 + Solana CLI.
+Requirements: Node 24 and npm 11. For the program you also need Anchor 0.32.1 and the Solana CLI.
 
 ```bash
 npm install
-cp .env.example apps/web/.env.local        # fill values (web)
-cp .env.example apps/worker/.env           # fill values (worker) and export them
+cp .env.example apps/web/.env.local        # fill the web values
+cp .env.example apps/worker/.env           # fill the worker values and export them
 npm test                                   # shared + worker unit tests
 npm run typecheck
 ```
 
-**Supabase**: run `supabase/migrations/0001_pod_schema.sql` and `0002_tokens_extra.sql` in the SQL editor. They create the `pod_*` tables, RLS (anon read-only), the `pod_ingest` / `pod_usage_add` / `pod_prune` RPCs (checked by `private.gr_check(secret)`, which you create to compare against your ingest secret) and the realtime publication.
+- **Supabase:** run `supabase/migrations/0001_pod_schema.sql`, `0002_tokens_extra.sql`, `0003_sniper_wallets.sql` and `0004_curve_quote.sql` in order. They create the `pod_*` tables, RLS (anon read-only), the `pod_ingest` / `pod_usage_add` / `pod_prune` RPCs (checked by `private.gr_check(secret)`, which you create to compare against your ingest secret) and the realtime publication.
+- **Worker:** `cd apps/worker && node src/index.ts` (or `docker build -f apps/worker/Dockerfile -t pod-worker .`). Health check: `GET :8787/health`. Run exactly one worker.
+- **Web:** `npm run web:dev`, or deploy `apps/web` to Vercel with root directory `apps/web`.
+- **Program:** `cd programs/pod && anchor build && solana program deploy target/deploy/pod.so --url devnet`, then `node apps/worker/src/init-config.ts` with `ATTEST_KEYPAIR_PATH` set.
 
-**Worker**: `cd apps/worker && node src/index.ts` (or `docker build -f apps/worker/Dockerfile -t pod-worker .`). Health: `GET :8787/health`. Run exactly one worker.
+The worker needs long-lived outbound sockets, which Vercel functions can't hold. Free hosting options are compared at `/docs#hosting`. Northflank steps are in `deploy/northflank.md`, and Render is in `render.yaml` with the optional keep-alive `supabase/migrations/9001_keepalive_optional.sql`.
 
-**Web**: `npm run web:dev` (or deploy `apps/web` to Vercel with root directory `apps/web`).
+## License
 
-**Program**: `cd programs/pod && anchor build && solana program deploy target/deploy/pod.so --url devnet`, then `node apps/worker/src/init-config.ts` with `ATTEST_KEYPAIR_PATH` set.
-
-## Hosting the worker
-
-The worker needs long-lived outbound sockets, which Vercel functions can't hold.
-
-- **Recommended: Northflank Sandbox.** Free, 2 always-on services, no sleeping, up to $20/mo of resources; a card is required at signup (anti-abuse). Steps are in `deploy/northflank.md`.
-- **Fallback: Render free** (`render.yaml`). It spins down after 15 min without inbound traffic, so it needs the optional pg_cron ping in `supabase/migrations/9001_keepalive_optional.sql`, which uses about 744 of the 750 free hours per month.
-
-Comparison and sources: `/docs#hosting`.
-
-## Limits
-
-- pump.fun only for the race. Meteora DBC launches are seen on G4 but not raced yet.
-- 150 push-tracked curves at a time.
-- Backfill rows have no dev/sniper/buyer data.
-- The score is a heuristic, not advice. Calls are devnet only, with no money at stake.
+[MIT](LICENSE) © gsas-bit23
 
 ---
 Data by [CoinGecko API](https://www.coingecko.com/en/api) · Solana data via Helius · not financial advice.

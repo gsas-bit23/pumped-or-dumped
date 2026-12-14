@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <nav aria-label="Main" className="ml-auto hidden items-center gap-1 sm:flex">
                 <NavLinks />
               </nav>
-              <div className="ml-auto sm:ml-2">
+              <div className="ml-auto flex h-11 items-center sm:ml-2">
                 <WalletBits />
               </div>
             </div>
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLinks mobile />
             </nav>
           </header>
-          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-5 sm:py-8">
+          <main id="main" className="mx-auto w-full max-w-7xl min-h-[100svh] flex-1 px-3 py-5 sm:px-5 sm:py-8">
             {children}
           </main>
           <footer className="mt-10 border-t-[1.5px] border-line bg-card">
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <CgBadge />
-                <a className="underline-offset-2 hover:underline" href="https://github.com/gsas-bit23/pumped-or-dumped" target="_blank" rel="noreferrer">GitHub</a>
+                <a className="tap underline-offset-2 hover:underline" href="https://github.com/gsas-bit23/pumped-or-dumped" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </footer>

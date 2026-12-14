@@ -140,7 +140,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Raised so far</dt><dd className="num truncate font-medium" title={r?.note ?? undefined}>{r?.text ?? "–"}</dd></div>
-              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Speed</dt><dd className="num font-medium">{token.velocity != null ? `${token.velocity.toFixed(2)}%/min` : "–"}</dd></div>
+              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Speed</dt><dd className="num font-medium">{token.velocity == null ? "–" : token.velocity < -0.05 ? "going back" : token.velocity < 0.05 ? "stalled" : `${token.velocity.toFixed(2)}%/min`}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Finish in</dt><dd className="num font-medium">{token.eta_s != null ? dur(token.eta_s) : "–"}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Chain update</dt><dd suppressHydrationWarning className="num font-medium">{ago(token.updated_at)} ago</dd></div>
             </dl>
@@ -152,7 +152,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pb-1">
             <div className="flex flex-wrap items-baseline gap-x-2">
               <h2 id="chart-h" className="display text-lg">Price</h2>
-              {lastPrice != null && <b className="num text-lg font-medium">{price(lastPrice)}</b>}
+              <b className="num text-lg font-medium">{lastPrice != null ? price(lastPrice) : "\u00a0"}</b>
               <span className="text-xs text-mute">
                 1-minute candles (USD){live.length > 0 && <span className="font-bold text-pumpink"> · live</span>}
               </span>
@@ -218,9 +218,9 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             <dt className="text-ink2">Launch bots (first second)</dt><dd className="num text-right">{token?.sniper_pct != null ? `${token.sniper_pct.toFixed(2)}% · ${token.snipers} wallets` : "–"}</dd>
             <dt className="text-ink2">Biggest wallet</dt><dd className="num text-right">{token?.top_holder_pct != null ? `${token.top_holder_pct.toFixed(2)}%` : "–"}</dd>
             <dt className="text-ink2">Creator wallet</dt>
-            <dd className="num text-right">{token?.creator ? <a className="text-track underline underline-offset-2" href={`https://solscan.io/account/${token.creator}`} target="_blank" rel="noreferrer">{short(token.creator)}</a> : "–"}</dd>
+            <dd className="num text-right">{token?.creator ? <a className="tap text-track underline underline-offset-2" href={`https://solscan.io/account/${token.creator}`} target="_blank" rel="noreferrer">{short(token.creator)}</a> : "–"}</dd>
             <dt className="text-ink2">Market (pool)</dt>
-            <dd className="num text-right">{pool ? <a className="text-track underline underline-offset-2" href={`https://www.geckoterminal.com/solana/pools/${pool}`} target="_blank" rel="noreferrer">{short(pool)}</a> : "–"}</dd>
+            <dd className="num text-right">{pool ? <a className="tap text-track underline underline-offset-2" href={`https://www.geckoterminal.com/solana/pools/${pool}`} target="_blank" rel="noreferrer">{short(pool)}</a> : "–"}</dd>
           </dl>
           <p className="mt-3 text-[11px] text-mute">Buyers/sellers via CoinGecko · everything else read from Solana via Helius.</p>
         </section>

@@ -20,10 +20,10 @@ export default async function WalletCalls({ params }: PageProps<"/calls/[wallet]
   return (
     <div className="space-y-5">
       <header>
-        <Link href="/calls" className="text-sm font-semibold text-track underline underline-offset-2">← Leaderboard</Link>
+        <Link href="/calls" className="tap text-sm font-semibold text-track underline underline-offset-2">← Leaderboard</Link>
         <div className="kicker mt-3 text-track">Practice caller · devnet</div>
         <h1 className="display num mt-1 text-3xl sm:text-4xl">{short(wallet, 6)}</h1>
-        <a className="text-xs text-ink2 underline" href={`https://explorer.solana.com/address/${wallet}?cluster=devnet`} target="_blank" rel="noreferrer">View wallet on Solana Explorer (devnet)</a>
+        <a className="tap text-xs text-ink2 underline" href={`https://explorer.solana.com/address/${wallet}?cluster=devnet`} target="_blank" rel="noreferrer">View wallet on Solana Explorer (devnet)</a>
       </header>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {([["Calls", s?.calls ?? 0], ["Right", s?.accuracy != null ? `${(s.accuracy * 100).toFixed(0)}%` : "–"], ["Won", s?.won ?? 0], ["Lost", s?.lost ?? 0]] as const).map(([l, v]) => (
