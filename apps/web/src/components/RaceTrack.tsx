@@ -72,7 +72,7 @@ function LaneRow({ l, i, onOpen }: { l: Lane; i: number; onOpen: () => void }) {
           <span className="rounded-full bg-flag px-2 py-0.5 font-extrabold text-ink">🎓 GRADUATED!</span>
         ) : (
           <>
-            {l.e != null && <span>finish in ~<b className="num text-white">{dur(l.e)}</b></span>}
+            {l.e != null && <span>finish in <b className="num text-white">{dur(l.e)}</b></span>}
             <span suppressHydrationWarning>born {ago(l.a)} ago</span>
           </>
         )}

@@ -99,7 +99,7 @@ export default async function Home() {
               <p className="mt-4 text-lg text-white/85">
                 Of <b className="num text-white">{study.judged.toLocaleString()}</b> pump.fun coins we followed after graduation{mostlyDumped ? ", only" : ""}
               </p>
-              <div className="mt-1 flex items-end gap-3">
+              <div className="mt-1 flex flex-wrap items-end gap-x-3">
                 <span className="display text-7xl text-pump sm:text-8xl" data-count={pumped?.toFixed(0)} data-suffix="%">{pumped != null ? `${pumped.toFixed(0)}%` : "–"}</span>
                 <span className="pb-3 text-lg text-white/85">were higher<br />1 hour later.</span>
               </div>

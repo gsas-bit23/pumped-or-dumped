@@ -141,7 +141,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Raised so far</dt><dd className="num truncate font-medium" title={r?.note ?? undefined}>{r?.text ?? "–"}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Speed</dt><dd className="num font-medium">{token.velocity != null ? `${token.velocity.toFixed(2)}%/min` : "–"}</dd></div>
-              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Finish in</dt><dd className="num font-medium">{token.eta_s != null ? `~${dur(token.eta_s)}` : "–"}</dd></div>
+              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Finish in</dt><dd className="num font-medium">{token.eta_s != null ? dur(token.eta_s) : "–"}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Chain update</dt><dd suppressHydrationWarning className="num font-medium">{ago(token.updated_at)} ago</dd></div>
             </dl>
             {r?.note && r.text !== "–" && <p className="mt-2 text-xs text-mute">Note: {r.note}.</p>}

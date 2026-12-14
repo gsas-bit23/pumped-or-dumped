@@ -47,7 +47,7 @@ export default function LandingMotion() {
           const runner = wall.querySelector<HTMLElement>("[data-wall-runner]");
           mm.add("(min-width: 900px)", () => {
             const tl = gsap.timeline({
-              scrollTrigger: { trigger: wall, start: "top top+=72", end: "+=140%", scrub: 0.6, pin: true, anticipatePin: 1 },
+              scrollTrigger: { trigger: wall, start: "top top+=72", end: "+=110%", scrub: 0.6, pin: true, anticipatePin: 1 },
             });
             if (runner) tl.fromTo(runner, { xPercent: 0 }, { xPercent: 100, ease: "none", duration: stamps.length }, 0);
             stamps.forEach((s, i) =>

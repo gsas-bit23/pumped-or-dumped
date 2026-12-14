@@ -13,10 +13,29 @@ const KINDS = [
   { k: 2, label: "FAST FINISH", sub: "Graduates within the next 30 minutes", cls: "bg-flag text-ink" },
 ];
 
+/**
+ * Wait for a devnet transaction by polling its status (public devnet RPC websockets are flaky), re-sending it every
+ * few seconds while its blockhash is valid. A final status lookup avoids false "expired" errors for txs that landed.
+ */
+async function landed(conn: Connection, sig: string, raw: Uint8Array | Buffer, lastValid: number) {
+  for (let i = 0; i < 40; i++) {
+    const st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: i % 5 === 4 }).catch(() => null))?.value?.[0];
+    if (st?.err) throw new Error("The devnet transaction failed. Please try again.");
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return;
+    const h = await conn.getBlockHeight("confirmed").catch(() => 0);
+    if (h > lastValid + 5) break;
+    if (i % 2 === 1) conn.sendRawTransaction(raw, { skipPreflight: true }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  const st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true }).catch(() => null))?.value?.[0];
+  if (st && !st.err && st.confirmationStatus) return;
+  throw new Error("Devnet didn't confirm the transaction in time — please try again.");
+}
+
 /** Make a graduation call on Solana devnet: server attests entry data, your wallet signs + pays devnet fees. */
 export default function CallPanel({ mint, symbol }: { mint: string; symbol: string | null }) {
   const me = useMe();
-  const { publicKey, signTransaction, connected } = useWallet();
+  const { wallet } = useWallet();
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<{ sig: string; pda: string; label: string; price: number } | null>(null);
@@ -24,18 +43,24 @@ export default function CallPanel({ mint, symbol }: { mint: string; symbol: stri
   async function call(k: number, label: string) {
     setErr("");
     if (!me) return setErr("Sign in with your wallet first (button at the top right).");
-    if (!connected || !publicKey || !signTransaction) return setErr("Your wallet isn't connected right now — sign in again.");
-    if (publicKey.toBase58() !== me) return setErr("Connected wallet differs from signed-in wallet.");
+    const ad = wallet?.adapter;
+    if (!ad) return setErr("Your wallet isn't connected right now — tap Sign in again.");
     setBusy(k);
     try {
+      // after a reload the session cookie survives but the wallet connection doesn't: reconnect the chosen wallet
+      if (!ad.connected) await ad.connect();
+      if (!ad.publicKey || !("signTransaction" in ad)) throw new Error("This wallet can't sign transactions.");
+      if (ad.publicKey.toBase58() !== me) throw new Error("The connected wallet is not the one you signed in with. Sign out and sign in again.");
+      const signTransaction = (ad as unknown as { signTransaction: (t: Transaction) => Promise<Transaction> }).signTransaction.bind(ad);
       const r = await fetch("/api/calls/prepare", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mint, kind: k }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "prepare failed");
       const tx = Transaction.from(Uint8Array.from(atob(d.tx), (c) => c.charCodeAt(0)));
       const signed = await signTransaction(tx);
       const conn = new Connection(DEVNET, "confirmed");
-      const sig = await conn.sendRawTransaction(signed.serialize());
-      await conn.confirmTransaction({ signature: sig, blockhash: tx.recentBlockhash!, lastValidBlockHeight: tx.lastValidBlockHeight! }, "confirmed");
+      const raw = signed.serialize();
+      const sig = await conn.sendRawTransaction(raw);
+      await landed(conn, sig, raw, tx.lastValidBlockHeight!);
       await fetch("/api/calls/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pda: d.pda, sig }) });
       setDone({ sig, pda: d.pda, label, price: d.price });
     } catch (e) {
