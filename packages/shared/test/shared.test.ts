@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePumpCurve, progressPct, priceSol, velocityPctPerMin, etaSeconds, INITIAL_REAL_TOKEN, VIRTUAL_TOKEN_OFFSET, base58 } from "../src/curve.ts";
+import { parsePumpCurve, progressPct, priceSol, solRaised, quoteRaised, velocityPctPerMin, etaSeconds, INITIAL_REAL_TOKEN, VIRTUAL_TOKEN_OFFSET, base58 } from "../src/curve.ts";
 import { verdict, gradeCall, CALL_KIND, CALL_STATUS, likelyScore } from "../src/rules.ts";
 import { credits, budgetLevel, channelAllowed } from "../src/budget.ts";
 
@@ -30,6 +30,25 @@ test("parses a pump.fun curve and computes progress", () => {
   assert.equal(parsePumpCurve(new Uint8Array(10)), null);
   // fresh curve price: 30 SOL / 1.073B tokens
   assert.ok(Math.abs(priceSol(c) - 30 / 1_073_000_000) < 1e-15);
+});
+
+test("non-SOL quoted curves: raised in quote units, no fake SOL figure", () => {
+  // live WETH-quoted curve 4rk7Po.. (Dec 14 2026): realSolReserves raw 80,100,000 with quote mint at byte 83
+  const b = Buffer.from(curveBuf(508_267_590_000_000n, 80_100_000n));
+  const weth = [...Buffer.from("66e5188a1308a1db90b6d31f3fbdca8c3df2678c8112dfdd3d192c5a3cc457a8", "hex")];
+  b.set(weth, 83);
+  const c = parsePumpCurve(new Uint8Array(b))!;
+  assert.equal(c.quoteMint, "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs");
+  assert.equal(solRaised(c), null);
+  assert.deepEqual(quoteRaised(c), { symbol: "WETH", amount: 0.801 });
+  // SOL curve (quote bytes all zero)
+  const s = parsePumpCurve(curveBuf(INITIAL_REAL_TOKEN / 2n, 20_000_000_000n))!;
+  assert.equal(s.quoteMint, null);
+  assert.equal(solRaised(s), 20);
+  assert.deepEqual(quoteRaised(s), { symbol: "SOL", amount: 20 });
+  // unknown quote mint -> no amount shown
+  b.fill(7, 83, 115);
+  assert.equal(quoteRaised(parsePumpCurve(new Uint8Array(b))!), null);
 });
 
 test("base58 encodes pubkeys", () => {

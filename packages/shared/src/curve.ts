@@ -1,7 +1,9 @@
 // pump.fun bonding-curve math. Layout verified live on mainnet (Dec 13 2026):
 // 8-byte discriminator, then u64 LE virtualTokenReserves@8, virtualSolReserves@16, realTokenReserves@24,
 // realSolReserves@32, tokenTotalSupply@40, complete(bool)@48, creator(pubkey)@49 (newer curves, len >= 81),
-// is_mayhem_mode(bool)@81 (pump.fun Mayhem mode: 2B mint supply, 1B allocated to the Mayhem agent at creation).
+// is_mayhem_mode(bool)@81 (pump.fun Mayhem mode: 2B mint supply, 1B allocated to the Mayhem agent at creation),
+// quote mint(pubkey)@83 on current 206-byte curves (all zeros = SOL). Verified live Dec 14 2026: curves quoted in
+// Wormhole WETH / WBTC (8 decimals) keep "realSolReserves" in quote-token base units and hold only rent lamports.
 export const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
 export const PUMP_MIGRATION_AUTHORITY = "39azUYFWPz3VHgKCf3VChUwbpURdCHRxjWVowf5jUJjg";
 export const DBC_PROGRAM = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
@@ -21,7 +23,19 @@ export interface PumpCurve {
   complete: boolean;
   creator: string | null;
   mayhem: boolean;
+  /** null = SOL; otherwise the SPL mint the curve is priced in. */
+  quoteMint: string | null;
 }
+
+/** Quote assets seen on pump.fun curves (symbol + decimals). Unknown quote mints show no raised amount. */
+export const KNOWN_QUOTES: Record<string, { symbol: string; decimals: number }> = {
+  So11111111111111111111111111111111111111112: { symbol: "SOL", decimals: 9 },
+  "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs": { symbol: "WETH", decimals: 8 },
+  "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": { symbol: "WBTC", decimals: 8 },
+  EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: { symbol: "USDC", decimals: 6 },
+  Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: { symbol: "USDT", decimals: 6 },
+  USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB: { symbol: "USD1", decimals: 6 },
+};
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 export function base58(bytes: Uint8Array): string {
@@ -54,6 +68,7 @@ export function parsePumpCurve(data: Uint8Array): PumpCurve | null {
     complete: data[48] === 1,
     creator: data.length >= 81 ? base58(data.subarray(49, 81)) : null,
     mayhem: data.length >= 82 ? data[81] === 1 : false,
+    quoteMint: data.length >= 115 && data.subarray(83, 115).some((b) => b !== 0) ? base58(data.subarray(83, 115)) : null,
   };
 }
 
@@ -70,8 +85,17 @@ export function priceSol(c: Pick<PumpCurve, "virtualSolReserves" | "virtualToken
   return Number(c.virtualSolReserves) / 1e9 / (Number(c.virtualTokenReserves) / 10 ** TOKEN_DECIMALS);
 }
 
-export function solRaised(c: Pick<PumpCurve, "realSolReserves">): number {
+/** Real SOL in the curve, or null when the curve is quoted in another token. */
+export function solRaised(c: Pick<PumpCurve, "realSolReserves"> & Partial<Pick<PumpCurve, "quoteMint">>): number | null {
+  if (c.quoteMint && c.quoteMint !== "So11111111111111111111111111111111111111112") return null;
   return Number(c.realSolReserves) / 1e9;
+}
+
+/** Amount raised in the curve's own quote asset; null for unknown quote mints. */
+export function quoteRaised(c: Pick<PumpCurve, "realSolReserves" | "quoteMint">): { symbol: string; amount: number } | null {
+  const q = c.quoteMint ? KNOWN_QUOTES[c.quoteMint] : KNOWN_QUOTES.So11111111111111111111111111111111111111112;
+  if (!q) return null;
+  return { symbol: q.symbol, amount: Number(c.realSolReserves) / 10 ** q.decimals };
 }
 
 export interface Sample {

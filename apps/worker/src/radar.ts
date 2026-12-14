@@ -1,6 +1,6 @@
 // The live race: every pump.fun launch from CoinGecko G4 becomes a candidate; candidate curves are swept with
 // getMultipleAccounts; the most promising MAX_TRACKED curves get a Helius accountSubscribe (push updates).
-import { parsePumpCurve, progressPct, priceSol, solRaised, velocityPctPerMin, etaSeconds, PUMP_PROGRAM, DBC_PROGRAM, type Sample } from "@pod/shared/curve";
+import { parsePumpCurve, progressPct, priceSol, solRaised, quoteRaised, velocityPctPerMin, etaSeconds, PUMP_PROGRAM, DBC_PROGRAM, type Sample } from "@pod/shared/curve";
 import { channelAllowed } from "@pod/shared/budget";
 import { env, log } from "./env.ts";
 import { getMultipleAccounts, heliusStd } from "./helius.ts";
@@ -21,8 +21,11 @@ export interface Tok {
   seenAt: number;
   launchpad: string | null;
   progress: number;
-  sol: number;
-  price: number;
+  sol: number | null;
+  /** quote asset symbol (SOL, WETH, ...) and amount raised in it; null = unknown quote mint */
+  quote: string | null;
+  raised: number | null;
+  price: number | null;
   samples: Sample[];
   velocity: number | null;
   eta: number | null;
@@ -77,7 +80,7 @@ export function onLaunch(m: { ta: string; pa: string | null; tn?: string | null;
   launchTimes.push(rx);
   const t: Tok = {
     mint: m.ta, curve: m.pa, name: m.tn ?? null, symbol: m.tsy ?? null, image: null,
-    createdAt: m.t * 1000, seenAt: rx, launchpad: null, progress: 0, sol: 0, price: 0, samples: [],
+    createdAt: m.t * 1000, seenAt: rx, launchpad: null, progress: 0, sol: 0, quote: "SOL", raised: 0, price: 0, samples: [],
     velocity: null, eta: null, complete: false, creator: null, mayhem: false, agent: null, supplyRaw: 0, tokenProgram: null, stored: false, dirty: false,
     lastTickAt: 0, lastTickP: -1, tracked: false, status: "curve", authChecked: false,
     devBuyPct: null, sniperPct: null, snipers: null, sniperWallets: null, launchState: 0, topHolderPct: null, topAt: 0, g5: null,
@@ -109,7 +112,11 @@ function applyCurve(t: Tok, data: Buffer, rx: number, src: "push" | "sweep") {
   }
   t.progress = p;
   t.sol = solRaised(c);
-  t.price = priceSol(c);
+  const q = quoteRaised(c);
+  t.quote = q?.symbol ?? null;
+  t.raised = q?.amount ?? null;
+  // spot price from virtual reserves is in quote units: only meaningful as "SOL" for SOL-quoted curves
+  t.price = t.sol == null ? null : priceSol(c);
   t.velocity = velocityPctPerMin(t.samples, rx, 120_000, 8_000);
   t.eta = etaSeconds(p, t.velocity);
   if (p >= STORE_MIN_PROGRESS && !t.stored) {
@@ -331,6 +338,9 @@ export async function enrichPass() {
   }
 }
 const round = (v: number) => Math.round(v * 100) / 100;
+const roundN = (v: number | null) => (v == null ? null : round(v));
+/** quote amounts like 0.0095 WBTC need more than 2 decimals */
+const sig = (v: number | null) => (v == null ? null : Number(v.toPrecision(4)));
 
 function row(t: Tok): Record<string, unknown> {
   return {
@@ -338,7 +348,7 @@ function row(t: Tok): Record<string, unknown> {
     created_at: new Date(t.createdAt).toISOString(), seen_at: new Date(t.seenAt).toISOString(), creator: t.creator,
     dev_buy_pct: t.devBuyPct, sniper_pct: t.sniperPct, snipers: t.snipers, sniper_wallets: t.sniperWallets,
     mint_auth: t.mintAuth ?? null, freeze_auth: t.freezeAuth ?? null, enriched: t.authChecked && t.launchState === 2,
-    progress: round(t.progress), sol_raised: round(t.sol), price_sol: t.price, velocity: t.velocity == null ? null : round(t.velocity),
+    progress: round(t.progress), sol_raised: roundN(t.sol), quote_symbol: t.quote, quote_raised: sig(t.raised), price_sol: t.price, velocity: t.velocity == null ? null : round(t.velocity),
     eta_s: t.eta, status: t.status, tracked: t.tracked, mayhem: t.mayhem, top_holder_pct: t.topHolderPct, buyers_24h: t.buyers24, sellers_24h: t.sellers24,
     graduated_at: t.graduatedAt ? new Date(t.graduatedAt).toISOString() : null,
     buys_m5: t.g5?.b ?? null, sells_m5: t.g5?.s ?? null, buyers_m5: t.g5?.by ?? null, sellers_m5: t.g5?.sl ?? null,
@@ -360,7 +370,7 @@ export async function flushTokens() {
     .map((t) => {
       t.lastTickAt = now;
       t.lastTickP = t.progress;
-      return { mint: t.mint, t: new Date(now).toISOString(), progress: round(t.progress), sol: round(t.sol) };
+      return { mint: t.mint, t: new Date(now).toISOString(), progress: round(t.progress), sol: roundN(t.sol) };
     });
   await ingestSafe("pod_curve_ticks", ticks, "mint,t");
 }
@@ -394,7 +404,7 @@ export function frame(solUsd: number | null, extra: Record<string, unknown>) {
     solUsd,
     lanes: lanes(12).map((t) => ({
       m: t.mint, s: t.symbol, n: t.name, img: t.image, p: round(t.progress), v: t.velocity == null ? null : round(t.velocity), e: t.eta,
-      a: t.createdAt, sol: round(t.sol), px: t.price, g: t.status === "graduated", ga: t.graduatedAt,
+      a: t.createdAt, sol: roundN(t.sol), q: t.quote, qr: sig(t.raised), px: t.price, g: t.status === "graduated", ga: t.graduatedAt,
       dev: t.devBuyPct, snp: t.sniperPct, sn: t.snipers, top: t.topHolderPct, ma: t.authChecked ? t.mintAuth != null : null,
       fa: t.authChecked ? t.freezeAuth != null : null, mh: t.mayhem, b5: t.g5?.by ?? null, s5: t.g5?.sl ?? null, b24: t.buyers24, s24: t.sellers24,
       spark: t.samples.filter((_, i, a) => i % Math.max(1, Math.floor(a.length / 24)) === 0).slice(-24).map((x) => round(x.p)),
