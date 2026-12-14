@@ -2,6 +2,8 @@
 
 **Before you ape a pump.fun coin, watch the race and see how graduates usually end up.**
 
+**Live app:** [https://pumped-or-dumped.vercel.app](https://pumped-or-dumped.vercel.app)
+
 POD is a free web app for people new to memecoins. Every new pump.fun coin is a runner on a live race track, and its spot on the track shows how close it is to "graduating" (filling its bonding curve). Once a coin graduates, POD waits one hour and stamps it **PUMPED** or **DUMPED**. Thousands of those stamps add up to an honest answer to the question every newbie has: *"what usually happens after this?"*
 
 Superteam *Long Tail* hackathon (CoinGecko API × Solana) · **Consumer Apps** track.

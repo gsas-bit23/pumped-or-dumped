@@ -28,7 +28,7 @@ function GradCard({ g }: { g: GradRow }) {
           ) : g.note ? (
             "no price data"
           ) : left > 0 ? (
-            <>result in <b className="num text-ink">{dur(left / 1000)}</b></>
+            <>result in <b suppressHydrationWarning className="num text-ink">{dur(left / 1000)}</b></>
           ) : (
             "result any minute"
           )}
