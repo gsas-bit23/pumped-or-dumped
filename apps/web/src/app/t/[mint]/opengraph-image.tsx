@@ -19,27 +19,27 @@ export default async function Image({ params }: { params: Promise<{ mint: string
   const image = g?.image ?? t?.image;
   const logo = image ? `https://wsrv.nl/?url=${encodeURIComponent(ipfsGateway(image))}&w=240&h=240&fit=cover&output=png` : null;
   const verdict = g?.verdict;
-  const color = verdict === "PUMPED" ? "#b8f53a" : verdict === "DUMPED" ? "#ff3d9a" : "#8a97c2";
-  const line1 = g ? (g.ttg_s != null ? `Graduated in ${dur(g.ttg_s)}` : "Graduated") : `On the curve: ${(t?.progress ?? 0).toFixed(0)}%`;
-  const line2 = g ? (verdict ? `${verdict} ${ret(g.ret_1h)} in 1h` : "Verdict pending") : "Racing to graduation";
+  const color = verdict === "PUMPED" ? "#04784a" : verdict === "DUMPED" ? "#c8133c" : "#555c80";
+  const line1 = g ? (g.ttg_s != null ? `Graduated in ${dur(g.ttg_s)}` : "Graduated") : `Race to graduation: ${(t?.progress ?? 0).toFixed(0)}%`;
+  const line2 = g ? (verdict ? `${verdict} ${ret(g.ret_1h)} in 1h` : "Verdict pending") : "Still racing";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#070d1f", color: "#eef2ff", padding: 64, fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f3f5fb", color: "#0f1330", borderTop: "28px solid #2637d4", padding: 64, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
-          <div style={{ fontSize: 64, fontWeight: 900, color: "#b8f53a" }}>POD</div>
-          <div style={{ fontSize: 28, color: "#8a97c2" }}>Pumped or Dumped</div>
+          <div style={{ fontSize: 64, fontWeight: 900, color: "#2637d4" }}>POD</div>
+          <div style={{ fontSize: 28, color: "#555c80" }}>Pumped or Dumped</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 48, marginTop: 60 }}>
-          <div style={{ width: 240, height: 240, borderRadius: 240, border: "16px solid #f6c235", display: "flex", overflow: "hidden", background: "#152246" }}>
+          <div style={{ width: 240, height: 240, borderRadius: 240, border: "16px solid #0f1330", display: "flex", overflow: "hidden", background: "#e7ebf6" }}>
             {logo ? <img src={logo} width={208} height={208} style={{ objectFit: "cover" }} alt="" /> : null}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ fontSize: 88, fontWeight: 900 }}>{`$${s.slice(0, 12)}`}</div>
-            <div style={{ fontSize: 44, color: "#eef2ff" }}>{line1}</div>
+            <div style={{ fontSize: 44, color: "#0f1330" }}>{line1}</div>
             <div style={{ fontSize: 52, fontWeight: 900, color }}>{line2}</div>
           </div>
         </div>
-        <div style={{ marginTop: "auto", fontSize: 24, color: "#8a97c2", display: "flex" }}>Data by Coingecko API · curve data from Solana</div>
+        <div style={{ marginTop: "auto", fontSize: 24, color: "#555c80", display: "flex" }}>Data by Coingecko API · curve data from Solana</div>
       </div>
     ),
     size,

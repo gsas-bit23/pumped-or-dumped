@@ -60,3 +60,15 @@ export function ipfsGateway(url: string): string {
   return m ? `https://pump.mypinata.cloud/ipfs/${m[1]}` : url;
 }
 export const sym = (s: string | null | undefined) => (s ? s.trim().replace(/^[$＄]+/, "") || "???" : "???");
+
+/**
+ * "Raised so far" in plain words. Uses the curve's own quote asset (most curves are SOL; some are WETH/WBTC).
+ * A genuine zero (e.g. Mayhem launches where the bot allocation moved the bar) reads "none yet" instead of "0.00".
+ */
+export function raised(q: string | null | undefined, amount: number | null | undefined): { text: string; note: string | null } {
+  if (amount == null || !isFinite(amount) || !q) return { text: "–", note: "unknown quote token" };
+  const tiny = q === "SOL" ? amount < 0.005 : amount <= 0;
+  if (tiny) return { text: "none yet", note: q === "SOL" ? "no SOL in the pot yet" : null };
+  const digits = q === "SOL" ? (amount >= 10 ? 1 : 2) : amount >= 1 ? 3 : 4;
+  return { text: `${Number(amount.toFixed(digits))} ${q}`, note: q === "SOL" ? null : `this coin is priced in ${q}, not SOL` };
+}

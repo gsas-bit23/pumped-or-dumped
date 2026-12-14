@@ -5,19 +5,23 @@ import { POD_PROGRAM_ID, ATTEST_AUTHORITY, configPda } from "@pod/shared/pod-pro
 import CgBadge from "@/components/CgBadge";
 
 export const revalidate = 60;
-export const metadata = { title: "Docs — POD" };
+export const metadata = {
+  title: "Guide: how to use POD",
+  description: "Step-by-step guide to POD for crypto newcomers, plain-word glossary, the PUMPED/DUMPED rule, how calls work on Solana devnet, and how CoinGecko API and Solana are used.",
+  alternates: { canonical: "/docs" },
+};
 
 const H = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <h2 id={id} className="display scroll-mt-24 pt-6 text-3xl text-lime">{children}</h2>
+  <h2 id={id} className="display scroll-mt-28 pt-8 text-2xl text-ink sm:text-3xl">{children}</h2>
 );
-const Code = ({ children }: { children: React.ReactNode }) => <code className="num rounded bg-panel2 px-1.5 py-0.5 text-[0.85em]">{children}</code>;
+const Code = ({ children }: { children: React.ReactNode }) => <code className="num rounded bg-paper2 px-1.5 py-0.5 text-[0.85em] break-words">{children}</code>;
 const ex = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
 
 function Box({ t, s, c }: { t: string; s: string; c: string }) {
   return (
     <div className={`rounded-2xl border p-3 text-center ${c}`}>
       <div className="font-bold">{t}</div>
-      <div className="text-[11px] text-mute">{s}</div>
+      <div className="text-xs text-ink2">{s}</div>
     </div>
   );
 }
@@ -48,30 +52,82 @@ export default async function Docs() {
   const d = await data();
   const days = [...new Set(d.usage.map((u) => u.day))].slice(0, 7);
   return (
-    <article className="mx-auto max-w-4xl space-y-3 leading-relaxed text-fg/90 [&_li]:my-1 [&_p]:my-2">
+    <article className="mx-auto max-w-4xl space-y-3 leading-relaxed text-ink2 [&_b]:text-ink [&_li]:my-1 [&_p]:my-2">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="display text-5xl">How POD works</h1>
+        <h1 className="display text-4xl text-ink sm:text-5xl">How to use POD</h1>
         <CgBadge />
       </div>
-      <p>
-        <b>POD — Pumped or Dumped</b> is a live radar of pump.fun memecoins racing up their bonding curves, plus a survival study of what
-        tokens do after they graduate. Every number comes from the <b>CoinGecko API</b> or the <b>Solana chain via Helius</b>; when data is missing the UI says
-        so. Mainnet is read-only. Calls are recorded on Solana devnet.
+      <p className="text-lg">
+        <b>POD — Pumped or Dumped</b> is a live companion for pump.fun coins. Before you buy a brand-new Solana meme coin, watch it race to
+        graduation, read its safety check in plain words, and see what graduates usually do next. Practice your calls for free — no real money.
       </p>
-      <nav className="flex flex-wrap gap-2 text-sm">
-        {[["arch", "Architecture"], ["sources", "Data sources"], ["race", "Race math"], ["score", "Likely score"], ["rule", "PUMPED rule"], ["study", "Study method"], ["calls", "Calls (devnet)"], ["latency", "Latency"], ["budget", "Credit budget"], ["limits", "Limits"], ["hosting", "Hosting"]].map(([id, l]) => (
-          <a key={id} href={`#${id}`} className="chip px-3 py-1 hover:border-lime">{l}</a>
+      <nav aria-label="On this page" className="flex flex-wrap gap-2 text-sm">
+        {[["how-to-use", "How to use POD"], ["words", "Words we use"], ["safety", "Safety check"], ["quick-read", "Quick read"], ["rule", "PUMPED rule"], ["calls", "Practice calls"], ["coingecko", "How CoinGecko API is used"], ["solana", "How Solana is used"], ["study", "Study method"], ["arch", "Under the hood"], ["race", "Race math"], ["latency", "Latency"], ["budget", "Credit budget"], ["limits", "Limits"], ["hosting", "Hosting"]].map(([id, l]) => (
+          <a key={id} href={`#${id}`} className="chip inline-flex min-h-9 items-center px-3 font-semibold text-ink hover:border-ink">{l}</a>
         ))}
       </nav>
 
-      <H id="arch">Architecture</H>
+      <H id="how-to-use">How to use POD</H>
+      <ol className="space-y-3">
+        {[
+          ["Watch the race", <>Open the <Link className="font-semibold text-track underline" href="/#race">live race</Link>. Each runner is a new pump.fun coin; the track shows how close it is to 100% — the point where it “graduates” to a real market.</>],
+          ["Tap a runner", <>You get its <b>safety check</b> in plain words (can the creator print more coins? did bots grab a big share at launch?) and a <b>quick read</b> that leans PUMP or DUMP.</>],
+          ["Check a coin you heard about", <>Paste its address or pump.fun link in the box on the home page. If POD tracks it, you get the coin page with a live chart and live trades.</>],
+          ["See how graduates usually end up", <>On <Link className="font-semibold text-track underline" href="/study">Results</Link>, every graduate is stamped <b className="text-pumpink">PUMPED</b> or <b className="text-dumpink">DUMPED</b> one hour after graduating. Most get dumped — useful to know before you buy.</>],
+          ["Practice a call (optional, free)", <>Sign in with a Solana wallet (just a signature), grab free devnet SOL at <a className="underline" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>, then call PUMPED, DUMPED or FAST FINISH on a coin that&apos;s still racing. POD grades it automatically; see the <Link className="font-semibold text-track underline" href="/calls">leaderboard</Link>.</>],
+        ].map(([t, d], i) => (
+          <li key={i} className="card flex gap-3 p-4">
+            <span className="display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flag text-base text-ink ring-[3px] ring-ink">{i + 1}</span>
+            <div><div className="display text-base text-ink">{t}</div><div className="mt-1 text-sm">{d}</div></div>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm">POD never asks you to buy anything and never moves real money. It is not financial advice.</p>
+
+      <H id="words">Words we use</H>
+      <dl className="grid gap-2 sm:grid-cols-2">
+        {[
+          ["pump.fun", "A Solana site where anyone can launch a meme coin in seconds. New coins start on a “bonding curve”."],
+          ["Bonding curve / the race", "The coin's starting market. The price rises as people buy; POD shows how full the curve is as a % on the track."],
+          ["Graduation (100%)", "When the curve is full, pump.fun moves the coin to a normal market (PumpSwap). Only a small share of coins ever get there."],
+          ["PUMPED / DUMPED", "Our verdict one hour after graduation: PUMPED if the price is higher than its first price on the new market, DUMPED if not."],
+          ["Launch bots (snipers)", "Wallets that buy in the first second after launch, often to sell to later buyers."],
+          ["Creator can print / freeze", "If the creator still holds these powers they could create more coins or freeze wallets. Pump.fun coins normally have both turned off."],
+          ["Mayhem mode", "A pump.fun launch option where a pump.fun bot gets extra coins and trades them. The race % can move without anyone putting money in."],
+          ["Devnet", "Solana's free test network. Practice calls live there, so nothing costs real money."],
+        ].map(([t, d]) => (
+          <div key={t} className="card p-3"><dt className="font-bold text-ink">{t}</dt><dd className="mt-0.5 text-sm">{d}</dd></div>
+        ))}
+      </dl>
+
+      <H id="safety">The safety check</H>
+      <p>Shown on every runner and coin page. <b className="text-pumpink">✓ green</b> = good sign, <b className="text-flagink">! yellow</b> = careful, <b className="text-dumpink">✕ red</b> = warning, <b>?</b> = not checked yet.</p>
+      <ul className="list-disc pl-5 text-sm">
+        <li><b>Print more coins / freeze wallets</b>: read from the coin&apos;s mint account on Solana. Still possible = red.</li>
+        <li><b>Creator&apos;s own buy</b>: share of supply the creator bought at launch. 5–10% yellow, 10%+ red.</li>
+        <li><b>Launch bots</b>: share bought by other wallets in the first ~0.8 s (creation slot + next). 10–20% yellow, 20%+ red.</li>
+        <li><b>Biggest wallet</b>: largest holder other than the curve itself. 5–10% yellow, 10%+ red.</li>
+        <li><b>Race speed</b>: how fast the curve is filling. 2%/min+ green, 0.5–2 yellow, slower red.</li>
+      </ul>
+
+      <H id="coingecko">How CoinGecko API is used</H>
+      <p>CoinGecko is POD&apos;s market-data backbone: it finds every new pump.fun launch and graduation (WebSocket), supplies prices, candles and trades (WebSocket + REST), finds the history of graduates for the study, and grades every PUMPED/DUMPED verdict and practice call. The full list of endpoints is in the table under <a className="underline" href="#sources">Data sources</a>.</p>
+
+      <H id="solana">How Solana is used</H>
+      <ul className="list-disc pl-5">
+        <li><b>On-chain data (mainnet, read-only)</b>: the race % is decoded straight from each pump.fun bonding-curve account via Helius (push updates); graduation is detected from the curve&apos;s <Code>complete</Code> flag and migration transactions; mint/freeze authority, creator buy, launch bots and biggest wallet come from Solana accounts and transactions.</li>
+        <li><b>Wallet</b>: sign in by signing a message with any Solana wallet (Phantom, Solflare, Backpack…). No transaction.</li>
+        <li><b>Program (devnet)</b>: practice calls are made by a POD Anchor program on Solana devnet — your wallet signs the <Code>make_call</Code> transaction, and the grader writes the result with <Code>resolve_call</Code>.</li>
+      </ul>
+
+      <H id="arch">Under the hood: architecture</H>
       <div className="card space-y-3 p-4 text-sm">
         <div className="grid gap-2 sm:grid-cols-2">
-          <Box t="CoinGecko WebSocket" s="G4 new tokens + graduations · G5 pool stats · G2 trades / G3 1s candles on demand" c="border-lime/40" />
-          <Box t="Helius (Solana mainnet)" s="accountSubscribe curves · logsSubscribe migrations · DAS · RPC · Enhanced WS" c="border-pink/40" />
+          <Box t="CoinGecko WebSocket" s="G4 new tokens + graduations · G5 pool stats · G2 trades / G3 1s candles on demand" c="border-pump/50" />
+          <Box t="Helius (Solana mainnet)" s="accountSubscribe curves · logsSubscribe migrations · DAS · RPC · Enhanced WS" c="border-dump/50" />
         </div>
         <div className="text-center text-mute">▼ one always-on worker (Node 24, plain ws + fetch) ▼</div>
-        <Box t="POD worker" s="race state · velocity/ETA · graduation race CG vs Helius · enrichment · survival study · call grader · credit kill-switch · /health" c="border-gold/50" />
+        <Box t="POD worker" s="race state · velocity/ETA · graduation race CG vs Helius · enrichment · survival study · call grader · credit kill-switch · /health" c="border-flag" />
         <div className="text-center text-mute">▼ secret-checked RPC (pod_ingest) ▼</div>
         <Box t="Supabase Postgres + Realtime" s="pod_radar frame (2s) · pod_tokens · pod_graduations · pod_trades · pod_candles · pod_calls · pod_usage" c="border-line" />
         <div className="text-center text-mute">▼ Realtime (anon, read-only RLS) + server reads ▼</div>
@@ -85,11 +141,11 @@ export default async function Docs() {
         </p>
       </div>
 
-      <H id="sources">Data sources</H>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <H id="sources">Data sources (every endpoint)</H>
+      <div className="card overflow-x-auto p-3">
+        <table className="w-full min-w-[560px] text-sm">
           <thead><tr className="text-left text-xs text-mute"><th className="py-1">Source</th><th>What</th><th>Powers</th></tr></thead>
-          <tbody className="[&_td]:border-t [&_td]:border-line/60 [&_td]:py-1.5 [&_td]:pr-3 [&_td]:align-top">
+          <tbody className="[&_td]:border-t [&_td]:border-line [&_td]:py-1.5 [&_td]:pr-3 [&_td]:align-top">
             <tr><td>CoinGecko WS <Code>OnchainNewToken</Code> (G4)</td><td>solana · launchpad_new + launchpad_graduated</td><td>race universe (every launch, ~1/s) · graduation timestamps</td></tr>
             <tr><td>CoinGecko WS <Code>OnchainPoolStats</Code> (G5)</td><td>curve pools of the ≤12 race lanes</td><td>buyers vs sellers (5m) · score input</td></tr>
             <tr><td>CoinGecko WS <Code>OnchainTrade</Code> (G2)</td><td>watched pools only (≤5)</td><td>trade tape · dev-sell + sniper markers · trade latency race</td></tr>
@@ -113,7 +169,7 @@ export default async function Docs() {
       <H id="race">Race math</H>
       <ul className="list-disc pl-5">
         <li><b>Curve %</b> = 1 − realTokenReserves / 793,100,000 (6 decimals) from the pump.fun bonding-curve account (layout: u64 LE virtualToken@8, virtualSol@16, realToken@24, realSol@32, supply@40, complete@48, creator@49, mayhem@81). <Code>virtualToken − realToken</Code> is a constant 279.9M on every curve (verified live).</li>
-        <li><b>SOL raised</b> = realSolReserves. <b>Price</b> = virtualSol / virtualToken.</li>
+        <li><b>Raised so far</b> = realQuoteReserves in the curve&apos;s own quote asset. Most curves are quoted in SOL, but pump.fun curves can also be quoted in other tokens (WETH, WBTC, USDC, xStocks, even other memecoins; quote mint at byte 83 of the current 206-byte layout). POD reads the quote mint, uses its decimals, and labels the amount with its symbol — it never shows those amounts as SOL. A real zero (e.g. Mayhem launches) reads “none yet”. <b>Price</b> = virtualQuote / virtualToken (shown as SOL only for SOL curves).</li>
         <li><b>Velocity</b> (%/min) = least-squares slope of curve % over the last 120 s (needs ≥8 s of samples); a “still here” sample every 5 s lets it decay to 0 when trading stops. <b>ETA</b> = (100 − %) / velocity.</li>
         <li><b>Lanes</b>: the 12 curves with the smallest ETA (moving in the last 10 min); the rest by curve %. Candidates: every G4 launch is swept for 5 min; those past 3% are stored and the top 150 get push updates.</li>
         <li><b>Dev buy</b> = tokens the creator received in the creation slot and the next slot, % of mint supply. <b>Sniper share</b> = tokens other wallets received in those two slots (~0.8 s). Pump.fun <b>Mayhem mode</b> mints 1B extra tokens to an agent at creation; that allocation is excluded from snipers and top-holder.</li>
@@ -121,10 +177,10 @@ export default async function Docs() {
         <li><b>Graduation</b>: first of (a) curve <Code>complete</Code> flag via accountSubscribe, (b) migration tx via logsSubscribe, (c) CoinGecko G4 <Code>launchpad_graduated</Code>. All three are timestamped on receipt by the same process.</li>
       </ul>
 
-      <H id="score">Likely PUMP / Likely DUMP score</H>
-      <p>A transparent heuristic, not a prediction model. Start at 50, add points per signal that has data, clamp 0–100. Score &gt; 50 → <b className="text-lime">LIKELY PUMP</b>, else <b className="text-pink">LIKELY DUMP</b>.</p>
+      <H id="quick-read">The quick read (leaning PUMP / DUMP)</H>
+      <p>A transparent points check, not a prediction model. Start at 50, add points for each signal that has data, clamp 0–100. Score &gt; 50 → <b className="text-pumpink">▲ leaning PUMP</b>, else <b className="text-dumpink">▼ leaning DUMP</b>. How it has done so far is shown honestly on <Link className="underline" href="/study#quick-read">Results</Link>.</p>
       <table className="w-full text-sm">
-        <tbody className="[&_td]:border-t [&_td]:border-line/60 [&_td]:py-1">
+        <tbody className="[&_td]:border-t [&_td]:border-line [&_td]:py-1">
           <tr><td>Fill speed</td><td className="num">≥5%/min +15 · ≥2 +8 · ≥0.5 0 · else −10</td></tr>
           <tr><td>Buyers vs sellers 5m (G5)</td><td className="num">buyer share ≥60% +10 · ≤40% −10</td></tr>
           <tr><td>Sniper share</td><td className="num">≥20% −15 · ≥10% −8 · &lt;3% +5</td></tr>
@@ -138,7 +194,7 @@ export default async function Docs() {
       <H id="rule">The PUMPED / DUMPED rule</H>
       <p className="card p-4">
         Entry price <b>p0</b> = open of the first 1-minute CoinGecko candle of the post-graduation pool at or after the graduation minute.
-        A graduate is <b className="text-lime">PUMPED</b> if the CoinGecko close <b>1 hour after graduation</b> is above p0 (return &gt; 0); otherwise <b className="text-pink">DUMPED</b>.
+        A graduate is <b className="text-pumpink">PUMPED</b> if the CoinGecko close <b>1 hour after graduation</b> is above p0 (return &gt; 0); otherwise <b className="text-dumpink">DUMPED</b>.
         No candles → pending / “no data”. The same rule grades devnet calls and every stamp in the UI.
       </p>
       <p className="text-sm text-mute">Why 1 hour: it matures fast enough for a live cohort, and it is after the first-minutes chaos. +5m, +6h and +24h are reported alongside. Sanity check: the median p0 of the cohort matches the theoretical final pump.fun curve price (115 SOL / 279.9M tokens × SOL/USD).</p>
@@ -151,11 +207,11 @@ export default async function Docs() {
         <li><b>Bias notes</b>: backfill rows lack dev/sniper/buyer data (shown as no data); the $100 reserve floor can drop fully drained pools; slices with small n are noisy.</li>
       </ul>
 
-      <H id="calls">Graduation calls (Solana devnet)</H>
+      <H id="calls">Practice calls (Solana devnet)</H>
       <ul className="list-disc pl-5">
         <li>Sign in = sign a nonce message (tweetnacl verify, HMAC nonce, httpOnly cookie). No transaction.</li>
         <li>Calling: the server builds <Code>make_call</Code>, attests the CoinGecko entry price and Helius curve % and co-signs as attest authority (attestation must be &lt;120 s old on-chain); <b>your wallet signs and pays</b> the devnet fee + rent for the Call PDA <Code>[&quot;call&quot;, caller, mint, kind]</Code>.</li>
-        <li>Kinds: <b>PUMPED</b> wins if the token graduates within 24 h and is PUMPED by the rule; <b>DUMPED</b> wins if it does not graduate within 24 h or is DUMPED; <b>GRADS ≤30M</b> wins if it graduates within 30 min. Calls on already-graduated tokens are void.</li>
+        <li>Kinds: <b>PUMPED</b> wins if the token graduates within 24 h and is PUMPED by the rule; <b>DUMPED</b> wins if it does not graduate within 24 h or is DUMPED; <b>FAST FINISH</b> wins if it graduates within 30 min. Calls on already-graduated tokens are void.</li>
         <li>The worker mirrors program accounts (getProgramAccounts) into <Code>pod_calls</Code>, grades with the same code, and writes <Code>resolve_call</Code> (status, exit price, return bps) on-chain.</li>
         <li>Program <a className="underline" href={ex(POD_PROGRAM_ID.toBase58())} target="_blank" rel="noreferrer"><Code>{POD_PROGRAM_ID.toBase58()}</Code></a> · config <a className="underline" href={ex(configPda().toBase58())} target="_blank" rel="noreferrer"><Code>{configPda().toBase58()}</Code></a> · attest authority <Code>{ATTEST_AUTHORITY.toBase58()}</Code>.</li>
       </ul>
@@ -164,12 +220,12 @@ export default async function Docs() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="card p-4">
           <div className="text-xs text-mute">Graduations · Helius vs CoinGecko G4</div>
-          <div className="num mt-1 text-3xl font-bold text-lime">{d.grad.first != null ? `${d.grad.first.toFixed(0)}%` : "–"} <span className="text-base text-mute">Helius first</span></div>
+          <div className="num mt-1 text-3xl font-medium text-pumpink">{d.grad.first != null ? `${d.grad.first.toFixed(0)}%` : "–"} <span className="text-base text-mute">Helius first</span></div>
           <div className="num text-sm">median lead {s(d.grad.p50)} · p90 {s(d.grad.p90)} · n={d.grad.n}</div>
         </div>
         <div className="card p-4">
           <div className="text-xs text-mute">Trades · CoinGecko G2 arrival after Helius (processed)</div>
-          <div className="num mt-1 text-3xl font-bold">{s(d.trade.p50)} <span className="text-base text-mute">median</span></div>
+          <div className="num mt-1 text-3xl font-medium text-ink">{s(d.trade.p50)} <span className="text-base text-mute">median</span></div>
           <div className="num text-sm">p10 {s(d.trade.p10)} · p90 {s(d.trade.p90)} · n={d.trade.n}</div>
         </div>
       </div>
@@ -186,7 +242,7 @@ export default async function Docs() {
           <thead><tr className="text-left text-mute"><th>day (UTC)</th><th>source</th><th className="text-right">WS msgs</th><th className="text-right">REST</th><th className="text-right">credits</th></tr></thead>
           <tbody>
             {d.usage.filter((u) => days.includes(u.day)).map((u) => (
-              <tr key={u.day + u.src} className="border-t border-line/60">
+              <tr key={u.day + u.src} className="border-t border-line">
                 <td className="py-1">{u.day}</td><td>{u.src}</td>
                 <td className="text-right">{Object.values(u.ws ?? {}).reduce((a, b) => a + Number(b), 0)}</td>
                 <td className="text-right">{u.rest}</td><td className="text-right">{Number(u.credits).toFixed(0)}</td>
@@ -207,6 +263,8 @@ export default async function Docs() {
         <li>Sniper/dev stats need the first slots of a curve&apos;s history; very busy curves (&gt;5,000 txs before enrichment) show no data.</li>
         <li>Brand-new tokens have no CoinGecko price for a few minutes; call entry price then falls back to curve price × CoinGecko SOL/USD.</li>
         <li>The score is a transparent heuristic; it is not trained and not advice. Devnet calls have no money at stake.</li>
+        <li>About 7% of graduates show 1-hour moves above +1,000%. Almost all are “instant” graduations where the creator bought the whole curve in one go; the jump happens in the first minute on the official PumpSwap pool (checked against the pool address pump.fun derives). They are real CoinGecko prices, but a normal buyer could rarely catch that first print — which is why POD reports medians and shares, not averages.</li>
+        <li>“Biggest wallet” excludes the curve&apos;s own token account by owner (a Dec 14 fix; values computed before that were cleared rather than shown wrong).</li>
       </ul>
 
       <H id="hosting">Hosting the worker</H>
@@ -217,7 +275,7 @@ export default async function Docs() {
         <li>Cloudflare Durable Objects (free): 13,000 GB-s/day fits one 128 MB object 24/7, but outbound connections keep an object alive for max 15 min each (<a className="underline" href="https://developers.cloudflare.com/durable-objects/platform/pricing" target="_blank" rel="noreferrer">pricing</a>) and the worker would need a rewrite.</li>
         <li>Railway free: $1–5/month of usage, idle services sleep (<a className="underline" href="https://docs.railway.com/pricing/free-plan" target="_blank" rel="noreferrer">docs</a>). Fly.io: verify current free plan on their pricing page.</li>
       </ul>
-      <p className="pt-4 text-xs text-mute">Data by CoinGecko API · Solana data via Helius · not financial advice</p>
+      <p className="pt-4 text-xs text-mute">Solana data via Helius · not financial advice · <CgBadge /></p>
     </article>
   );
 }

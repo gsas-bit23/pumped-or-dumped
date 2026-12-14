@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/lib/ratelimit";
 import { sel } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 /** Worker health snapshot (written every 15s by the worker) + today's CoinGecko credit usage by source. */
-export async function GET() {
+export async function GET(req: Request) {
+  const rl = limited(req, "health", 30);
+  if (rl) return rl;
   const day = new Date().toISOString().slice(0, 10);
   const [h, usage, key] = await Promise.all([
     sel<{ v: Record<string, unknown>; updated_at: string }>("pod_kv?k=eq.health&select=v,updated_at"),

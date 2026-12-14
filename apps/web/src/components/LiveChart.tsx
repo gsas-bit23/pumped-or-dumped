@@ -34,15 +34,15 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
     if (!box.current) return;
     const c = createChart(box.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#8a97c2", fontFamily: "var(--font-jbmono)", attributionLogo: false },
-      grid: { vertLines: { color: "#152246" }, horzLines: { color: "#152246" } },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#555c80", fontFamily: "DM Mono, ui-monospace, monospace", attributionLogo: false },
+      grid: { vertLines: { color: "#eef1f8" }, horzLines: { color: "#eef1f8" } },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#22305a", scaleMargins: { top: 0.12, bottom: 0.06 } },
-      timeScale: { borderColor: "#22305a", timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: "#d3d9ea", scaleMargins: { top: 0.12, bottom: 0.06 } },
+      timeScale: { borderColor: "#d3d9ea", timeVisible: true, secondsVisible: false },
       localization: { priceFormatter: fmtPrice },
     });
     const s = c.addSeries(CandlestickSeries, {
-      upColor: "#b8f53a", downColor: "#ff3d9a", borderVisible: false, wickUpColor: "#b8f53a", wickDownColor: "#ff3d9a",
+      upColor: "#0e9a55", downColor: "#ff4f8f", borderVisible: false, wickUpColor: "#0e9a55", wickDownColor: "#ff4f8f",
       priceFormat: { type: "custom", formatter: fmtPrice, minMove: 1e-12 },
       autoscaleInfoProvider: (orig: () => { priceRange: { minValue: number; maxValue: number } | null } | null) => {
         const r = orig();
@@ -50,7 +50,7 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
         return r;
       },
     });
-    const v = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, color: "#22305a" });
+    const v = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, color: "#d3d9ea", lastValueVisible: false, priceLineVisible: false });
     c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
     chart.current = c;
     series.current = s;
@@ -80,7 +80,7 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
     }
     const all = [...bars.values()].sort((a, b) => a[0] - b[0]);
     s.setData(all.map((c) => ({ time: c[0] as UTCTimestamp, open: c[1], high: c[2], low: c[3], close: c[4] })));
-    v.setData(all.map((c) => ({ time: c[0] as UTCTimestamp, value: c[5], color: c[4] >= c[1] ? "#2d4a1a" : "#4a1a33" })));
+    v.setData(all.map((c) => ({ time: c[0] as UTCTimestamp, value: c[5], color: c[4] >= c[1] ? "rgba(14,154,85,.3)" : "rgba(255,79,143,.3)" })));
     if (all.length && candles.length && live.length === 0) chart.current?.timeScale().fitContent();
     const first = all[0]?.[0] ?? 0, last = all[all.length - 1]?.[0] ?? 0;
     const ms: SeriesMarker<Time>[] = marks
@@ -96,5 +96,5 @@ export default function LiveChart({ candles, live, marks }: { candles: Candle[];
     markersApi.current?.setMarkers(ms);
   }, [candles, live, marks]);
 
-  return <div ref={box} className="h-[340px] w-full sm:h-[420px]" />;
+  return <div ref={box} className="h-[340px] w-full sm:h-[420px]" role="img" aria-label="Price chart, 1-minute candles from CoinGecko" />;
 }

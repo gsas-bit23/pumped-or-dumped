@@ -13,6 +13,20 @@ export default function WalletBits() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const pending = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // close the wallet menu on Escape or outside click
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const c = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
+    window.addEventListener("keydown", k);
+    window.addEventListener("mousedown", c);
+    return () => {
+      window.removeEventListener("keydown", k);
+      window.removeEventListener("mousedown", c);
+    };
+  }, [open]);
 
   // after select(): connect, then sign once connected
   useEffect(() => {
@@ -43,16 +57,17 @@ export default function WalletBits() {
     })();
   }, [connected, publicKey, signMessage]);
 
-  if (me === undefined) return <span className="w-20" />;
+  if (me === undefined) return <span className="inline-block h-11 w-24" aria-hidden />;
   if (me)
     return (
       <span className="flex items-center gap-1">
-        <Link href={`/calls/${me}`} className="chip num px-2.5 py-1 text-xs hover:border-lime">
+        <Link href={`/calls/${me}`} className="chip num inline-flex min-h-11 items-center px-3 text-xs font-medium hover:border-ink" title="My practice calls">
           {me.slice(0, 4)}…{me.slice(-4)}
         </Link>
         <button
-          className="px-1 text-xs text-mute hover:text-fg"
+          className="inline-flex h-11 w-9 items-center justify-center rounded-full text-sm text-mute hover:bg-paper2 hover:text-ink"
           title="Sign out"
+          aria-label="Sign out"
           onClick={async () => {
             await fetch("/api/auth/logout", { method: "POST" });
             setMe(null);
@@ -66,14 +81,14 @@ export default function WalletBits() {
 
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   return (
-    <div className="relative">
-      <button onClick={() => { setOpen(!open); setErr(""); }} className="whitespace-nowrap rounded-full bg-lime px-2.5 py-1.5 text-xs font-extrabold text-bg hover:brightness-110 sm:px-3.5 sm:text-sm" disabled={busy}>
+    <div className="relative" ref={box}>
+      <button onClick={() => { setOpen(!open); setErr(""); }} aria-expanded={open} aria-haspopup="menu" className="btn btn-ink min-h-11 whitespace-nowrap px-3.5 py-2 text-sm" disabled={busy}>
         {busy ? "Signing…" : "Sign in"}
       </button>
       {open && (
-        <div className="card absolute right-0 top-10 z-50 w-60 p-2 text-sm shadow-2xl">
+        <div role="menu" className="card absolute right-0 top-12 z-50 w-[min(16rem,calc(100vw-1.5rem))] p-2 text-sm shadow-2xl">
           {detected.length === 0 ? (
-            <p className="p-2 text-mute">
+            <p className="p-2 text-ink2">
               No Solana wallet found.{" "}
               <a className="underline" href="https://phantom.com/download" target="_blank" rel="noreferrer">Get Phantom</a>
             </p>
@@ -81,7 +96,7 @@ export default function WalletBits() {
             detected.map((w) => (
               <button
                 key={w.adapter.name}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-panel2"
+                role="menuitem" className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left font-semibold hover:bg-paper2"
                 onClick={() => {
                   setErr("");
                   setBusy(true);
@@ -97,8 +112,8 @@ export default function WalletBits() {
               </button>
             ))
           )}
-          <p className="px-2 pt-1 text-[11px] text-mute">Signs a message. No transaction.</p>
-          {err && <p className="px-2 pt-1 text-xs text-pink">{err}</p>}
+          <p className="px-2 pt-1 text-xs text-mute">Free: you only sign a message to prove the wallet is yours. No transaction, no fees.</p>
+          {err && <p className="px-2 pt-1 text-xs text-dumpink">{err}</p>}
         </div>
       )}
     </div>

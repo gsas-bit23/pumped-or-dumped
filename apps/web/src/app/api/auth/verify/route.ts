@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/lib/ratelimit";
 import nacl from "tweetnacl";
 import bs58 from "bs58";
 import { checkMessage, sessionToken, COOKIE } from "@/lib/session";
@@ -6,6 +7,8 @@ import { checkMessage, sessionToken, COOKIE } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  const rl = limited(req, "verify", 12);
+  if (rl) return rl;
   let body: { wallet?: string; message?: string; signature?: string };
   try {
     body = await req.json();

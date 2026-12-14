@@ -1,58 +1,65 @@
 import type { Metadata, Viewport } from "next";
-import { Lilita_One, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import Link from "next/link";
+import { Bungee, Rubik, DM_Mono } from "next/font/google";
 import "./globals.css";
 import WalletBits from "@/components/WalletBits";
 import CgBadge from "@/components/CgBadge";
 import Providers from "@/components/Providers";
+import NavLinks from "@/components/NavLinks";
+import Logo from "@/components/Logo";
+import { SITE_DESC, SITE_NAME, siteUrl } from "@/lib/site";
 
-const lilita = Lilita_One({ variable: "--font-lilita", weight: "400", subsets: ["latin"] });
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
-const jb = JetBrains_Mono({ variable: "--font-jbmono", subsets: ["latin"] });
+const bungee = Bungee({ variable: "--font-bungee", weight: "400", subsets: ["latin"], display: "swap" });
+const rubik = Rubik({ variable: "--font-rubik", subsets: ["latin"], display: "swap" });
+const dmmono = DM_Mono({ variable: "--font-dmmono", weight: ["400", "500"], subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")),
-  title: "POD — Pumped or Dumped",
-  description: "Live race of Solana memecoins up the pump.fun bonding curve, and what graduates really do next. Data by CoinGecko API.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: SITE_NAME, template: "%s · POD" },
+  description: SITE_DESC,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "POD", title: SITE_NAME, description: SITE_DESC, url: "/" },
+  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESC },
 };
-export const viewport: Viewport = { themeColor: "#070d1f" };
-
-const nav = [
-  ["/", "Race"],
-  ["/study", "Study"],
-  ["/calls", "Calls"],
-  ["/docs", "Docs"],
-] as const;
+export const viewport: Viewport = { themeColor: "#2637d4", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${lilita.variable} ${jakarta.variable} ${jb.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col overflow-x-hidden">
+    <html lang="en" className={`${bungee.variable} ${rubik.variable} ${dmmono.variable} antialiased`}>
+      <body className="flex min-h-screen flex-col overflow-x-clip">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
+          Skip to content
+        </a>
         <Providers>
-        <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-5">
-            <Link href="/" aria-label="POD home" className="leading-none">
-              <span className="display block text-3xl text-lime sm:text-4xl">POD</span>
-              <span className="block text-[10px] text-mute sm:text-xs">Pumped or Dumped</span>
-            </Link>
-            <nav className="ml-auto flex items-center gap-0 text-[13px] font-semibold sm:gap-2 sm:text-sm">
-              {nav.map(([h, l]) => (
-                <Link key={h} href={h} className="rounded-full px-1.5 py-1.5 text-fg/85 hover:bg-panel hover:text-lime sm:px-3.5">
-                  {l}
-                </Link>
-              ))}
-              <WalletBits />
+          <header className="sticky top-0 z-40 border-b-[1.5px] border-line bg-paper/90 backdrop-blur">
+            <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2 sm:px-5">
+              <Logo />
+              <nav aria-label="Main" className="ml-auto hidden items-center gap-1 sm:flex">
+                <NavLinks />
+              </nav>
+              <div className="ml-auto sm:ml-2">
+                <WalletBits />
+              </div>
+            </div>
+            <nav aria-label="Main mobile" className="grid grid-cols-4 border-t-[1.5px] border-line sm:hidden">
+              <NavLinks mobile />
             </nav>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-5">{children}</main>
-        <footer className="border-t border-line/70 py-5 text-center text-xs text-mute">
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span className="display text-sm text-lime">POD</span>
-            <span>Solana mainnet read-only · calls on devnet · not financial advice</span>
-            <CgBadge />
-          </div>
-        </footer>
+          </header>
+          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-5 sm:py-8">
+            {children}
+          </main>
+          <footer className="mt-10 border-t-[1.5px] border-line bg-card">
+            <div className="checker-band h-2 w-full" aria-hidden />
+            <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-6 text-sm text-mute sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <div className="flex items-center gap-3">
+                <span className="display text-lg text-ink">POD</span>
+                <span>Not financial advice. Practice calls use Solana devnet — no real money.</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <CgBadge />
+                <a className="underline-offset-2 hover:underline" href="https://github.com/gsas-bit23/pumped-or-dumped" target="_blank" rel="noreferrer">GitHub</a>
+              </div>
+            </div>
+          </footer>
         </Providers>
       </body>
     </html>

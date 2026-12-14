@@ -78,11 +78,11 @@ export default function CoinBuddy({
           <circle cx="64" cy="47" r="22.5" />
         </clipPath>
       </defs>
-      <g className="cb-speed" stroke="#3b5bb5" strokeWidth="3" strokeLinecap="round">
+      <g className="cb-speed" stroke="#ffffff" strokeWidth="3" strokeLinecap="round">
         <line x1="6" y1="30" x2="26" y2="30" />
-        <line x1="2" y1="42" x2="24" y2="42" stroke="#f6c235" />
+        <line x1="2" y1="42" x2="24" y2="42" stroke="#ffd23f" />
         <line x1="8" y1="55" x2="26" y2="55" />
-        <line x1="4" y1="67" x2="22" y2="67" stroke="#f6c235" />
+        <line x1="4" y1="67" x2="22" y2="67" stroke="#ffd23f" />
       </g>
       <g className="cb-body">
         <Leg cls="cb-legB" dx={-6} gold={gold} />
@@ -118,10 +118,10 @@ export function TokenLogo({ image, mint, symbol, size = 40 }: { image: string | 
   const hue = hashHue(mint);
   if (failedUrl !== u)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={u} alt={symbol ? `$${symbol}` : ""} width={size} height={size} onError={() => setFailedUrl(u)} className="shrink-0 rounded-full bg-panel2 object-cover ring-2 ring-gold/70" style={{ width: size, height: size }} />;
+    return <img src={u} alt={symbol ? `$${symbol}` : ""} width={size} height={size} onError={() => setFailedUrl(u)} className="shrink-0 rounded-full bg-paper2 object-cover ring-2 ring-ink" style={{ width: size, height: size }} />;
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white ring-2 ring-gold/70"
+      className="flex shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white ring-2 ring-ink"
       style={{ width: size, height: size, background: `linear-gradient(135deg, hsl(${hue} 85% 60%), hsl(${(hue + 60) % 360} 80% 40%))` }}
     >
       {(symbol || "?").slice(0, 3).toUpperCase()}

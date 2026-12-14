@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { limited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -301,6 +302,8 @@ function avatarResponse(seed: string, symbol: string | null, size: number, reaso
 }
 
 export async function GET(req: NextRequest) {
+  const rl = limited(req, "img", 400);
+  if (rl) return rl;
   const sp = req.nextUrl.searchParams;
   const rawUrl = sp.get("u")?.trim() ?? "";
   const mint = sp.get("m")?.trim() ?? "";

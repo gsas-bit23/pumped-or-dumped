@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/lib/ratelimit";
 import { cgCached } from "@/lib/cg";
 import { isMint } from "@/lib/format";
 import { poolFor } from "@/lib/pool";
@@ -7,6 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** Chart history: CoinGecko onchain pool OHLCV (1-minute candles, USD, base token), cached in Supabase for 30s. */
 export async function GET(req: Request) {
+  const rl = limited(req, "ohlcv", 30);
+  if (rl) return rl;
   const mint = new URL(req.url).searchParams.get("mint") || "";
   if (!isMint(mint)) return NextResponse.json({ error: "bad mint" }, { status: 400 });
   const { pool } = await poolFor(mint);

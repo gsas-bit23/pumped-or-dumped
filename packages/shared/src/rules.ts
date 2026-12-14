@@ -15,7 +15,7 @@ export function verdict(ret1h: number | null | undefined): Verdict | null {
 /** Call kinds stored on-chain (u8). */
 export const CALL_KIND = { PUMPED: 0, DUMPED: 1, GRAD_30M: 2 } as const;
 export type CallKind = (typeof CALL_KIND)[keyof typeof CALL_KIND];
-export const CALL_LABEL: Record<number, string> = { 0: "PUMPED", 1: "DUMPED", 2: "GRADUATES ≤30M" };
+export const CALL_LABEL: Record<number, string> = { 0: "PUMPED", 1: "DUMPED", 2: "FAST FINISH" };
 /** How long a PUMPED/DUMPED call waits for graduation before it is graded as not graduated. */
 export const CALL_GRAD_WINDOW_S = 24 * 3600;
 export const CALL_STATUS = { OPEN: 0, WON: 1, LOST: 2, VOID: 3 } as const;

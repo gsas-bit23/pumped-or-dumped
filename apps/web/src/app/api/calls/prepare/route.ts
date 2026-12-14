@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/lib/ratelimit";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { ixMakeCall, callPda, toE12, ATTEST_AUTHORITY } from "@pod/shared/pod-program";
 import { CALL_KIND, CALL_GRAD_WINDOW_S } from "@pod/shared/rules";
@@ -16,10 +17,12 @@ export const dynamic = "force-dynamic";
  * and returns the partially-signed tx. The user's wallet signs it and pays the devnet fee + rent.
  */
 export async function POST(req: Request) {
+  const rl = limited(req, "prepare", 8);
+  if (rl) return rl;
   const wallet = await currentWallet();
   if (!wallet) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   const { mint, kind } = (await req.json().catch(() => ({}))) as { mint?: string; kind?: number };
-  if (!mint || !isMint(mint) || ![0, 1, 2].includes(Number(kind))) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  if (typeof mint !== "string" || !isMint(mint) || ![0, 1, 2].includes(Number(kind))) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const k = Number(kind);
   const [[tok], [grad]] = await Promise.all([
     sel<{ status: string; progress: number | null; price_sol: number | null; symbol: string | null }>(`pod_tokens?mint=eq.${mint}&select=status,progress,price_sol,symbol`),

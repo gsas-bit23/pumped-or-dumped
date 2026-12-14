@@ -10,8 +10,10 @@ export interface Lane {
   v: number | null; // %/min
   e: number | null; // eta seconds
   a: number; // created ms
-  sol: number; // SOL raised
-  px: number; // price in SOL
+  sol: number | null; // SOL raised (null when the curve is quoted in another token)
+  q?: string | null; // quote asset symbol (SOL, WETH, WBTC, ...); null = unknown
+  qr?: number | null; // raised in the quote asset
+  px: number | null; // price in SOL (null for non-SOL curves)
   g: boolean; // graduated
   ga: number | null;
   dev: number | null;
@@ -88,6 +90,8 @@ export interface TokenRow {
   enriched: boolean;
   progress: number | null;
   sol_raised: number | null;
+  quote_symbol?: string | null;
+  quote_raised?: number | null;
   price_sol: number | null;
   velocity: number | null;
   eta_s: number | null;
@@ -109,7 +113,7 @@ export function laneScore(l: Lane): Score {
 export function rowToLane(t: TokenRow): Lane {
   return {
     m: t.mint, s: t.symbol, n: t.name, img: t.image, p: t.progress ?? 0, v: t.velocity, e: t.eta_s,
-    a: t.created_at ? Date.parse(t.created_at) : Date.now(), sol: t.sol_raised ?? 0, px: t.price_sol ?? 0,
+    a: t.created_at ? Date.parse(t.created_at) : Date.now(), sol: t.sol_raised, q: t.quote_symbol ?? null, qr: t.quote_raised ?? null, px: t.price_sol,
     g: t.status === "graduated", ga: t.graduated_at ? Date.parse(t.graduated_at) : null, dev: t.dev_buy_pct, snp: t.sniper_pct,
     sn: t.snipers, top: t.top_holder_pct, ma: t.enriched || t.mint_auth != null ? t.mint_auth != null : null,
     fa: t.enriched || t.freeze_auth != null ? t.freeze_auth != null : null, mh: t.mayhem, b5: t.buyers_m5, s5: t.sellers_m5,
