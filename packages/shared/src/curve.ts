@@ -91,9 +91,12 @@ export function solRaised(c: Pick<PumpCurve, "realSolReserves"> & Partial<Pick<P
   return Number(c.realSolReserves) / 1e9;
 }
 
-/** Amount raised in the curve's own quote asset; null for unknown quote mints. */
-export function quoteRaised(c: Pick<PumpCurve, "realSolReserves" | "quoteMint">): { symbol: string; amount: number } | null {
-  const q = c.quoteMint ? KNOWN_QUOTES[c.quoteMint] : KNOWN_QUOTES.So11111111111111111111111111111111111111112;
+/** Amount raised in the curve's own quote asset (memecoin-quoted curves exist too: pass a lookup with mint decimals); null if unknown. */
+export function quoteRaised(
+  c: Pick<PumpCurve, "realSolReserves" | "quoteMint">,
+  lookup?: (mint: string) => { symbol: string; decimals: number } | null | undefined,
+): { symbol: string; amount: number } | null {
+  const q = c.quoteMint ? KNOWN_QUOTES[c.quoteMint] ?? lookup?.(c.quoteMint) : KNOWN_QUOTES.So11111111111111111111111111111111111111112;
   if (!q) return null;
   return { symbol: q.symbol, amount: Number(c.realSolReserves) / 10 ** q.decimals };
 }

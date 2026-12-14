@@ -3,7 +3,7 @@
 import { parsePumpCurve, progressPct, priceSol, solRaised, quoteRaised, velocityPctPerMin, etaSeconds, PUMP_PROGRAM, DBC_PROGRAM, type Sample } from "@pod/shared/curve";
 import { channelAllowed } from "@pod/shared/budget";
 import { env, log } from "./env.ts";
-import { getMultipleAccounts, heliusStd } from "./helius.ts";
+import { getMultipleAccounts, heliusStd, hrpc } from "./helius.ts";
 import { ingestSafe } from "./db.ts";
 import { requestAsset, mintAuthorities, launchStats, topHolderPct } from "./enrich.ts";
 import { heliusSaw, type TokenFacts } from "./graduations.ts";
@@ -99,6 +99,28 @@ export function onLaunch(m: { ta: string; pa: string | null; tn?: string | null;
   });
 }
 
+// Quote assets other than the well-known ones (curves can be quoted in WETH, xStocks, even other memecoins):
+// decimals from the mint account, symbol from DAS. Resolved once per mint, then cached.
+const quoteMeta = new Map<string, { symbol: string; decimals: number } | "pending">();
+function quoteLookup(mint: string) {
+  const m = quoteMeta.get(mint);
+  if (m && m !== "pending") return m;
+  if (!m) {
+    quoteMeta.set(mint, "pending");
+    Promise.all([
+      hrpc<{ value: { data: { parsed?: { info?: { decimals?: number } } } } | null }>("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
+      requestAsset(mint),
+    ])
+      .then(([acc, meta]) => {
+        const d = acc?.value?.data?.parsed?.info?.decimals;
+        if (typeof d !== "number") return void quoteMeta.delete(mint);
+        quoteMeta.set(mint, { symbol: (meta?.symbol || `${mint.slice(0, 4)}…`).trim().slice(0, 12), decimals: d });
+      })
+      .catch(() => quoteMeta.delete(mint));
+  }
+  return null;
+}
+
 function applyCurve(t: Tok, data: Buffer, rx: number, src: "push" | "sweep") {
   const c = parsePumpCurve(data);
   if (!c) return;
@@ -112,7 +134,7 @@ function applyCurve(t: Tok, data: Buffer, rx: number, src: "push" | "sweep") {
   }
   t.progress = p;
   t.sol = solRaised(c);
-  const q = quoteRaised(c);
+  const q = quoteRaised(c, quoteLookup);
   t.quote = q?.symbol ?? null;
   t.raised = q?.amount ?? null;
   // spot price from virtual reserves is in quote units: only meaningful as "SOL" for SOL-quoted curves
