@@ -103,7 +103,7 @@ export async function studySummary() {
       ["≥ 1000", (v) => v >= 1000],
     ]),
     mayhem: [slice("Mayhem mode", judged.filter((r) => r.mayhem === true)), slice("Normal", judged.filter((r) => r.mayhem === false))],
-    source: [slice("Observed live", judged.filter((r) => r.source === "live")), slice("Backfill", judged.filter((r) => r.source === "backfill"))],
+    source: [slice("Watched live", judged.filter((r) => r.source === "live")), slice("From history", judged.filter((r) => r.source === "backfill"))],
   };
   // backtest of the Likely score using the signals stored at graduation (snipers, dev buy, top holder)
   const scored = judged

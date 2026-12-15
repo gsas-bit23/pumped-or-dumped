@@ -133,7 +133,7 @@ export default function RaceTrack({ initial, lanesMax = 12, heading = "h2" }: { 
         </div>
       </div>
       <p className="mt-2 text-xs text-mute">
-        Track % is each coin&apos;s progress on its pump.fun bonding curve, read straight from the Solana chain (Helius). Tap a coin for its safety check.
+        Track % shows how close each coin is to graduating, read live from the Solana blockchain. Tap a coin for its safety check.
       </p>
       {openLane && <TokenCard lane={openLane} onClose={() => setOpen(null)} />}
     </section>

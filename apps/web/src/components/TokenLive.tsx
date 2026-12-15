@@ -142,10 +142,10 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Raised so far</dt><dd className="num truncate font-medium" title={r?.note ?? undefined}>{r?.text ?? "–"}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Speed</dt><dd className="num font-medium">{token.velocity == null ? "–" : token.velocity < -0.05 ? "going back" : token.velocity < 0.05 ? "stalled" : `${token.velocity.toFixed(2)}%/min`}</dd></div>
               <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Finish in</dt><dd className="num font-medium">{token.eta_s != null ? dur(token.eta_s) : "–"}</dd></div>
-              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Chain update</dt><dd suppressHydrationWarning className="num font-medium">{ago(token.updated_at)} ago</dd></div>
+              <div className="rounded-xl bg-paper p-2"><dt className="text-[11px] text-mute">Last update</dt><dd suppressHydrationWarning className="num font-medium">{ago(token.updated_at)} ago</dd></div>
             </dl>
             {r?.note && r.text !== "–" && <p className="mt-2 text-xs text-mute">Note: {r.note}.</p>}
-            <p className="mt-2 text-xs text-mute">At 100% the coin “graduates”: pump.fun moves it to a normal market (PumpSwap). Progress is read from the Solana chain via Helius.</p>
+            <p className="mt-2 text-xs text-mute">At 100% the coin “graduates”: pump.fun moves it to a normal market. Progress is read live from the Solana blockchain.</p>
           </section>
         )}
         <section className="card overflow-hidden p-2 sm:p-3" aria-labelledby="chart-h">
@@ -222,7 +222,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             <dt className="text-ink2">Market (pool)</dt>
             <dd className="num text-right">{pool ? <a className="tap text-track underline underline-offset-2" href={`https://www.geckoterminal.com/solana/pools/${pool}`} target="_blank" rel="noreferrer">{short(pool)}</a> : "–"}</dd>
           </dl>
-          <p className="mt-3 text-[11px] text-mute">Buyers/sellers via CoinGecko · everything else read from Solana via Helius.</p>
+          <p className="mt-3 text-[11px] text-mute">Buyers/sellers via CoinGecko · everything else read from the Solana blockchain.</p>
         </section>
       </div>
     </div>

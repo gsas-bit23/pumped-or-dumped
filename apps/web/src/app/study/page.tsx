@@ -9,7 +9,7 @@ import { dur, ret, sym, usd } from "@/lib/format";
 export const revalidate = 60;
 export const metadata = {
   title: "Results: what pump.fun graduates do next",
-  description: "How pump.fun coins end up after graduating: share PUMPED vs DUMPED 1 hour later, typical moves, and what made a difference. Recomputed from live data. Data by CoinGecko API.",
+  description: "How pump.fun coins end up after graduating: share PUMPED vs DUMPED 1 hour later, typical moves, and what made a difference. Updated every minute. Data by CoinGecko API.",
   alternates: { canonical: "/study" },
 };
 
@@ -76,7 +76,7 @@ export default async function Study() {
           <h1 className="display mt-1 text-3xl sm:text-5xl">How graduates end up</h1>
           <p className="mt-2 max-w-2xl text-ink2">
             Every pump.fun coin that reaches 100% “graduates” to a normal market. We follow each one and stamp it <b className="text-pumpink">PUMPED</b> if
-            its price is higher 1 hour later, or <b className="text-dumpink">DUMPED</b> if it isn&apos;t. Recomputed from the database every minute.
+            its price is higher 1 hour later, or <b className="text-dumpink">DUMPED</b> if it isn&apos;t. Updated every minute.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
@@ -110,7 +110,7 @@ export default async function Study() {
         <Tile label="Typical move after 1 hour" value={ret(s.medRet1h)} hint="median" tone={s.medRet1h != null && s.medRet1h > 0 ? "pump" : "dump"} />
         <Tile label="Typical move after 1 day" value={ret(s.medRet24h)} hint="median" tone={s.medRet24h != null && s.medRet24h > 0 ? "pump" : "dump"} />
         <Tile label="Typical best moment, first hour" value={ret(s.medPeak1h)} hint="median peak" />
-        <Tile label="Typical deepest drop, first day" value={ret(s.medMdd24h)} hint="median max drawdown" tone="dump" />
+        <Tile label="Typical deepest drop, first day" value={ret(s.medMdd24h)} hint="median lowest point" tone="dump" />
         <Tile label="Typical race time to 100%" value={dur(s.medTtg)} hint={`${s.total.toLocaleString()} graduates tracked`} />
       </div>
 
@@ -220,8 +220,8 @@ export default async function Study() {
           </section>
           <section className="card p-4 text-xs text-ink2" aria-label="About the sample">
             <div className="mb-1 font-bold text-ink">About the sample</div>
-            {s.live.toLocaleString()} graduations watched live by POD · {s.backfill.toLocaleString()} from history (PumpSwap pools found via CoinGecko, each checked on-chain) ·{" "}
-            <Link href="/docs#study" className="tap font-semibold text-track underline">method</Link>
+            {s.live.toLocaleString()} graduations watched live by POD · {s.backfill.toLocaleString()} earlier graduates from the past week (found with CoinGecko, each checked on Solana) ·{" "}
+            <Link href="/docs#study" className="tap font-semibold text-track underline">how it works</Link>
           </section>
         </div>
       </div>

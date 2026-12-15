@@ -24,12 +24,12 @@ export default async function Calls() {
           <h1 className="display mt-1 text-4xl sm:text-5xl">Who calls it right?</h1>
           <p className="mt-2 max-w-2xl text-ink2">
             Pick a coin that&apos;s still racing, call <b className="text-pumpink">PUMPED</b>, <b className="text-dumpink">DUMPED</b> or <b className="text-flagink">FAST FINISH</b>, and POD grades it
-            with real CoinGecko prices. Every call and every grade is saved on Solana devnet, so anyone can check it.
+            with real CoinGecko prices. Every call and every grade is saved on Solana devnet (a free test network), so anyone can check it.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-ink2">
           <a className="tap underline underline-offset-2" href={`https://explorer.solana.com/address/${POD_PROGRAM_ID.toBase58()}?cluster=devnet`} target="_blank" rel="noreferrer">
-            POD program {short(POD_PROGRAM_ID.toBase58())}
+            All calls on Solana Explorer
           </a>
           <CgBadge />
         </div>

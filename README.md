@@ -33,7 +33,7 @@ Nothing here is financial advice. Most coins never graduate, and most graduates 
 | `/t/[mint]` | Race status, safety check, our quick read (a transparent points score), a CoinGecko price chart with live 1-second candles and a live trade list (streamed only while someone is viewing), after-graduation returns vs a typical graduate, and the devnet call panel. |
 | `/study` | "How graduates end up": PUMPED vs DUMPED split, survival curve, spread of 1-hour returns, "does anything make a difference?" slices, the latest judged coins, and an honest backtest of the quick read. |
 | `/calls`, `/calls/[wallet]` | Devnet call leaderboard and each wallet's calls, with Solana Explorer links for every on-chain call and grade. |
-| `/docs` | Newbie guide, glossary, safety-check meanings, then "under the hood": data sources, race math, the PUMPED rule, study method, limits. |
+| `/docs` | Short user guide: how to use POD step by step, what the stamps, safety checks and quick read mean, how practice calls and Results work, data sources in plain words, limits. Developer details live in [`docs/TECHNICAL.md`](docs/TECHNICAL.md). |
 
 Also: a share card (Open Graph image) for every page and coin, `robots.txt`, `sitemap.xml`, and themed 404, error and loading screens. Motion uses GSAP + ScrollTrigger, Lenis and motion, all lazy-loaded. Anyone with *reduce motion* switched on gets a static page.
 
@@ -58,7 +58,7 @@ CoinGecko is the core data source: it finds every launch and graduation, and sup
 | REST `/onchain/simple/networks/solana/token_price/{mint}`, `/simple/price` | call entry price, SOL/USD | cached 15s / 5 min |
 | REST `/key` | hourly credit check | 24/day |
 
-The worker counts every WS message (0.1 credit) and REST call (1 credit). It writes daily totals to `pod_usage` (the web server's cached REST calls count too) and exposes them on `/api/health` and `/docs#budget`. The **kill-switch** `CG_DAILY_CREDIT_CAP` (default 25,000) drops G5 at 80%. At 100% it drops G5/G2/G3 and REST serves cache only. G4 always stays on.
+The worker counts every WS message (0.1 credit) and REST call (1 credit). It writes daily totals to `pod_usage` (the web server's cached REST calls count too) and exposes them on `/api/health` (details: [credit budget](docs/TECHNICAL.md#coingecko-credit-budget)). The **kill-switch** `CG_DAILY_CREDIT_CAP` (default 25,000) drops G5 at 80%. At 100% it drops G5/G2/G3 and REST serves cache only. G4 always stays on.
 
 ## How Solana is used
 
@@ -69,7 +69,7 @@ The worker counts every WS message (0.1 credit) and REST call (1 credit). It wri
   - DAS `getAssetBatch` / `getAsset` gives the coin's logo, name and symbol.
   - `getSignaturesForAddress` + `getTransaction` over the first slots give the creator buy and launch-bot share.
   - `getTokenLargestAccounts` gives the biggest holder. It excludes accounts owned by the bonding curve itself.
-  - Enhanced WS `transactionSubscribe` on viewed coins gives chain-side timestamps for the latency notes in `/docs#latency`.
+  - Enhanced WS `transactionSubscribe` on viewed coins gives chain-side timestamps for the [latency notes](docs/TECHNICAL.md#latency-helius-vs-coingecko).
 - **Devnet program** [`Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt`](https://explorer.solana.com/address/Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt?cluster=devnet) (Anchor 0.32, `programs/pod`):
   - `init_config`: attest authority `4pHAz6tGw69xFHGKyQETkdBEBMaUKDymUeDafj4EJybq`, config PDA [`FMyYstKW…`](https://explorer.solana.com/address/FMyYstKWkZwVgvRoNVTvWYdHXtf4ziKmCkF4zcKFwYw1?cluster=devnet).
   - `make_call(mint, kind, horizon_s, entry_price_e12, progress_bps, attested_at)`: the user signs and pays devnet SOL, and the POD attest authority co-signs the CoinGecko entry price. Attestations older than 120s are rejected. It creates Call PDA `["call", caller, mint, kind]`.
@@ -103,7 +103,7 @@ flowchart LR
   P -->|getProgramAccounts| W
 ```
 
-## Method notes (full version on `/docs`)
+## Method notes (full version in [`docs/TECHNICAL.md`](docs/TECHNICAL.md))
 
 - **Curve %** = 1 − realTokenReserves / 793.1M. Byte 81 of the curve flags pump.fun **Mayhem mode** (2B supply; the 1B agent allocation is excluded from bot and holder stats). Bytes 83–115 hold the quote mint (all zeros = SOL).
 - **Speed** = least-squares slope of curve % over the last 120s. **Finish in** = (100 − %) / speed.
@@ -147,7 +147,7 @@ npm run typecheck
 - **Web:** `npm run web:dev`, or deploy `apps/web` to Vercel with root directory `apps/web`.
 - **Program:** `cd programs/pod && anchor build && solana program deploy target/deploy/pod.so --url devnet`, then `node apps/worker/src/init-config.ts` with `ATTEST_KEYPAIR_PATH` set.
 
-The worker needs long-lived outbound sockets, which Vercel functions can't hold. Free hosting options are compared at `/docs#hosting`. Northflank steps are in `deploy/northflank.md`, and Render is in `render.yaml` with the optional keep-alive `supabase/migrations/9001_keepalive_optional.sql`.
+The worker needs long-lived outbound sockets, which Vercel functions can't hold. Free hosting options are compared in [`docs/TECHNICAL.md`](docs/TECHNICAL.md#hosting-the-worker). Northflank steps are in `deploy/northflank.md`, and Render is in `render.yaml` with the optional keep-alive `supabase/migrations/9001_keepalive_optional.sql`.
 
 ## License
 
