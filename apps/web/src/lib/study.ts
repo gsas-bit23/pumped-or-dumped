@@ -4,7 +4,7 @@ import type { GradRow } from "./types";
 import { likelyScore } from "@pod/shared/rules";
 
 const COLS =
-  "mint,launchpad,symbol,name,image,graduated_at,created_at,ttg_s,dev_buy_pct,sniper_pct,top_holder_pct,buyers_curve,mayhem,source,p0,ret_5m,ret_1h,ret_6h,ret_24h,peak_1h,peak_24h,mdd_1h,mdd_24h,liq0,liq_24h,verdict,stage,lag_ms,helius_at,cg_at,first_source,note";
+  "mint,launchpad,symbol,name,image,graduated_at,created_at,ttg_s,dev_buy_pct,sniper_pct,top_holder_pct,buyers_curve,mayhem,source,p0,ret_5m,ret_1h,ret_6h,ret_24h,peak_1h,peak_24h,mdd_1h,mdd_24h,liq0,liq_24h,verdict,stage,note";
 
 /** All pump.fun graduations (live + backfill), paged through PostgREST's 1000-row limit. */
 export async function allGraduations(revalidate = 60): Promise<GradRow[]> {
@@ -76,7 +76,6 @@ export async function studySummary() {
     const b = bins.find((b) => (b.lo === -Infinity ? v <= b.hi : v > b.lo && v <= b.hi)) ?? bins[bins.length - 1];
     b.n++;
   }
-  const lags = nums(live, "lag_ms");
   const slices = {
     ttg: bucket(judged, "ttg_s", [
       ["< 5 min", (v) => v < 300],
@@ -133,12 +132,6 @@ export async function studySummary() {
     survival,
     bins,
     slices,
-    latency: {
-      n: lags.length,
-      p50: median(lags),
-      p90: quant(lags, 0.9),
-      heliusFirstPct: lags.length ? (lags.filter((x) => x >= 0).length / lags.length) * 100 : null,
-    },
     recent: all.slice(0, 40),
     recentJudged: judged.slice(0, 40),
     updatedAt: new Date().toISOString(),

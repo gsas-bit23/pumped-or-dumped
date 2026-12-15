@@ -9,7 +9,6 @@ This page has the developer details that used to be on the site's `/docs` page. 
 - [Quick read points](#quick-read-points)
 - [Study method](#study-method)
 - [Practice calls (devnet program)](#practice-calls-devnet-program)
-- [Latency: Helius vs CoinGecko](#latency-helius-vs-coingecko)
 - [CoinGecko credit budget](#coingecko-credit-budget)
 - [Technical limits](#technical-limits)
 - [Hosting the worker](#hosting-the-worker)
@@ -22,11 +21,11 @@ G4 new tokens + graduations    accountSubscribe curves · logsSubscribe migratio
 G5 pool stats · G2 trades      DAS · RPC · Enhanced WS
 G3 1s candles (on demand)
               ▼ one always-on worker (Node 24, plain ws + fetch) ▼
-POD worker: race state · speed/ETA · graduation race CG vs Helius · enrichment ·
+POD worker: race state · speed/ETA · graduations · enrichment ·
             survival study · call grader · credit kill-switch · /health
               ▼ secret-checked RPC (pod_ingest) ▼
 Supabase Postgres + Realtime: pod_radar frame (2s) · pod_tokens · pod_graduations ·
-            pod_trades · pod_candles · pod_calls · pod_usage · pod_latency · pod_kv
+            pod_trades · pod_candles · pod_calls · pod_usage · pod_kv
               ▼ Realtime (anon, read-only RLS) + server reads ▼
 Next.js on Vercel (race · coin · results · calls · guide · OG)    Solana devnet program (make_call / resolve_call)
 ```
@@ -39,7 +38,7 @@ Viewing a coin page upserts `pod_watch` (TTL 90s, heartbeat 30s). The worker str
 |---|---|---|
 | CoinGecko WS `OnchainNewToken` (G4) | solana · `launchpad_new` + `launchpad_graduated` | race universe (every launch, ~1/s) · graduation timestamps |
 | CoinGecko WS `OnchainPoolStats` (G5) | curve pools of the ≤12 race lanes | buyers vs sellers (5m) · quick-read input |
-| CoinGecko WS `OnchainTrade` (G2) | watched pools only (≤5) | trade tape · creator-sold + launch-bot markers · trade latency |
+| CoinGecko WS `OnchainTrade` (G2) | watched pools only (≤5) | trade tape · creator-sold + launch-bot markers |
 | CoinGecko WS `OnchainOHLCV` (G3, 1s) | watched pools only (≤5) | live chart candles |
 | CoinGecko REST `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | 1m / 5m / 15m candles | chart history · study returns at +5m/+1h/+6h/+24h |
 | CoinGecko REST `/onchain/networks/solana/pools/multi/{addrs}` | ≤30 pools per call | 24h buyers on curve pools · liquidity at graduation / +24h · creation time (backfill) |
@@ -52,7 +51,6 @@ Viewing a coin page upserts `pod_watch` (TTL 90s, heartbeat 30s). The worker str
 | Helius DAS `getAssetBatch` | ≤100 ids per call | coin logo (coin-buddy face), name, symbol |
 | Helius `getSignaturesForAddress` + `getTransaction` | first slots of a curve | creator buy %, launch-bot share |
 | Helius `getTokenLargestAccounts` | lanes only | biggest holder % |
-| Helius Enhanced WS `transactionSubscribe` | watched pools only | chain-side timestamps for the trade latency numbers |
 
 ## Race math
 
@@ -62,7 +60,7 @@ Viewing a coin page upserts `pod_watch` (TTL 90s, heartbeat 30s). The worker str
 - **Lanes**: the 12 curves with the smallest ETA (moving in the last 10 min), then the rest by curve %. Every G4 launch is swept for 5 min; those past 3% are stored and the top 150 get push updates.
 - **Creator buy** = coins the creator received in the creation slot and the next slot, % of supply. **Launch bots** = coins other wallets received in those two slots (~0.8s). pump.fun **Mayhem mode** mints 1B extra coins to an agent at creation; that allocation is excluded from launch bots and biggest holder.
 - **Biggest holder** = largest token account, excluding accounts owned by the curve itself (and the Mayhem agent), % of supply. (Dec 14 2026 fix: values computed before that were the curve's own account and were cleared.)
-- **Graduation** = first of (a) the curve `complete` flag via accountSubscribe, (b) a migration tx via logsSubscribe, (c) CoinGecko G4 `launchpad_graduated`. All three are timestamped on receipt by the same process.
+- **Graduation** is recorded from any of: (a) the curve `complete` flag via accountSubscribe, (b) a migration tx via logsSubscribe, (c) CoinGecko G4 `launchpad_graduated`. CoinGecko then supplies the new pool's prices, candles and the verdict.
 
 ## The PUMPED / DUMPED rule
 
@@ -101,15 +99,6 @@ Safety badges use the same thresholds (green / yellow / red).
 - Kinds: **PUMPED** wins if the coin graduates within 24h and is PUMPED by the rule; **DUMPED** wins if it does not graduate within 24h or is DUMPED; **FAST FINISH** wins if it graduates within 30 min. Calls on already-graduated coins are void.
 - The worker mirrors program accounts (getProgramAccounts) into `pod_calls`, grades with the same code, and writes `resolve_call` (status, exit price, return bps) on-chain.
 - The browser waits for devnet confirmation by polling signature statuses and re-sending the transaction (public devnet websockets are flaky).
-
-## Latency: Helius vs CoinGecko
-
-Both sides are timestamped on receipt by the same worker process (same clock) and stored in `pod_latency`. Lag = CoinGecko receive − Helius receive.
-
-- **Graduations** (Helius curve/migration vs CoinGecko G4): Helius first on 42/42 live graduations, median lead 4.9s, p90 11.3s (Dec 12 2026).
-- **Trades** (CoinGecko G2 arrival after Helius processed): median 2.9s, p90 6.0s, n=40 (Dec 12 2026).
-
-Use Helius for "what just happened", CoinGecko for what it means (USD prices, pool stats, history). Query live numbers with `select kind, percentile_cont(0.5) within group (order by lag_ms) from pod_latency group by kind`.
 
 ## CoinGecko credit budget
 

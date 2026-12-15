@@ -113,8 +113,8 @@ export default function Docs() {
 
       <H id="sources">Where the data comes from</H>
       <ul className="list-disc space-y-1 pl-5">
-        <li><b>Prices, charts and trades:</b> <Ext href="https://www.coingecko.com/en/api">Data by Coingecko API</Ext>. CoinGecko also tells POD about every new launch and graduation.</li>
-        <li><b>The race and safety check:</b> read straight from the <b>Solana</b> blockchain (the public record of every coin and trade), through <Ext href="https://www.helius.dev">Helius</Ext>, a service that serves Solana data quickly.</li>
+        <li><b>Prices, charts, live trades and every PUMPED / DUMPED verdict:</b> <Ext href="https://www.coingecko.com/en/api">Data by Coingecko API</Ext>. CoinGecko also tells POD about every new launch and graduation.</li>
+        <li><b>The race and safety check:</b> read straight from the <b>Solana</b> blockchain (the public record of every coin and trade), through <Ext href="https://www.helius.dev">Helius</Ext>, a service for reading Solana data.</li>
         <li><b>Practice calls:</b> saved on Solana&apos;s free test network (devnet).</li>
       </ul>
 

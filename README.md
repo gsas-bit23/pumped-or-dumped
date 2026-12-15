@@ -69,7 +69,6 @@ The worker counts every WS message (0.1 credit) and REST call (1 credit). It wri
   - DAS `getAssetBatch` / `getAsset` gives the coin's logo, name and symbol.
   - `getSignaturesForAddress` + `getTransaction` over the first slots give the creator buy and launch-bot share.
   - `getTokenLargestAccounts` gives the biggest holder. It excludes accounts owned by the bonding curve itself.
-  - Enhanced WS `transactionSubscribe` on viewed coins gives chain-side timestamps for the [latency notes](docs/TECHNICAL.md#latency-helius-vs-coingecko).
 - **Devnet program** [`Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt`](https://explorer.solana.com/address/Bk3Fef1cBh2CHMhmd31w5FXq2KiwwjEhmnoCm1NpkEQt?cluster=devnet) (Anchor 0.32, `programs/pod`):
   - `init_config`: attest authority `4pHAz6tGw69xFHGKyQETkdBEBMaUKDymUeDafj4EJybq`, config PDA [`FMyYstKW…`](https://explorer.solana.com/address/FMyYstKWkZwVgvRoNVTvWYdHXtf4ziKmCkF4zcKFwYw1?cluster=devnet).
   - `make_call(mint, kind, horizon_s, entry_price_e12, progress_bps, attested_at)`: the user signs and pays devnet SOL, and the POD attest authority co-signs the CoinGecko entry price. Attestations older than 120s are rejected. It creates Call PDA `["call", caller, mint, kind]`.
