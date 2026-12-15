@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { TokenLogo } from "./CoinBuddy";
 import Stamp from "./Stamp";
 import CgBadge from "./CgBadge";
+import { GRAD_CARD_COLS } from "@/lib/cols";
 import { supa } from "@/lib/supa";
 import { ago, dur, ret, sym } from "@/lib/format";
 import { useTick } from "@/lib/useRace";
 import type { GradRow } from "@/lib/types";
-
-const COLS = "mint,launchpad,name,symbol,image,graduated_at,helius_at,cg_at,lag_ms,first_source,ttg_s,ret_1h,verdict,stage,source,note";
 
 function GradCard({ g }: { g: GradRow }) {
   // eslint-disable-next-line react-hooks/purity -- countdown to the 1h verdict, refreshed by useTick
@@ -47,15 +46,16 @@ export default function GradColumn({ initial, initialVerdicts = [] }: { initial:
   useEffect(() => {
     const load = async () => {
       const [liveRes, verdRes] = await Promise.all([
-        supa().from("pod_graduations").select(COLS).eq("launchpad", "pumpfun").eq("source", "live").order("graduated_at", { ascending: false }).limit(3),
-        supa().from("pod_graduations").select(COLS).eq("launchpad", "pumpfun").not("verdict", "is", null).order("graduated_at", { ascending: false }).limit(5),
+        supa().from("pod_graduations").select(GRAD_CARD_COLS).eq("launchpad", "pumpfun").eq("source", "live").order("graduated_at", { ascending: false }).limit(3),
+        supa().from("pod_graduations").select(GRAD_CARD_COLS).eq("launchpad", "pumpfun").not("verdict", "is", null).order("graduated_at", { ascending: false }).limit(5),
       ]);
       if (liveRes.data) setRows(liveRes.data as GradRow[]);
       if (verdRes.data) setVerdicts(verdRes.data as GradRow[]);
     };
     const ch = supa()
       .channel("grads")
-      .on("postgres_changes", { event: "*", schema: "public", table: "pod_graduations" }, () => void load())
+      // only a "something changed" signal, so ask for the key alone instead of the full row
+      .on("postgres_changes", { event: "*", schema: "public", table: "pod_graduations", select: ["mint"] }, () => void load())
       .subscribe();
     const p = setInterval(load, 30_000);
     return () => {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GRAD_PAGE_COLS, TOKEN_COLS } from "@/lib/cols";
 import { sel } from "@/lib/db";
 import { isMint, short, dur, ret, sym as symbol } from "@/lib/format";
 import { studySummary } from "@/lib/study";
@@ -38,8 +39,8 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
   const { mint } = await params;
   if (!isMint(mint)) notFound();
   const [[token], [grad], study] = await Promise.all([
-    sel<TokenRow>(`pod_tokens?mint=eq.${mint}&select=*`).catch(() => [] as TokenRow[]),
-    sel<GradRow>(`pod_graduations?mint=eq.${mint}&select=*`).catch(() => [] as GradRow[]),
+    sel<TokenRow>(`pod_tokens?mint=eq.${mint}&select=${TOKEN_COLS}`).catch(() => [] as TokenRow[]),
+    sel<GradRow>(`pod_graduations?mint=eq.${mint}&select=${GRAD_PAGE_COLS}`).catch(() => [] as GradRow[]),
     studySummary().catch(() => null),
   ]);
   const sym = token?.symbol ?? grad?.symbol;

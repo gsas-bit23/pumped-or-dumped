@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import LiveChart, { type Candle, type Mark } from "./LiveChart";
 import { SafetyBadges, ScoreBox } from "./TokenCard";
 import CgBadge from "./CgBadge";
+import { CANDLE_COLS, TOKEN_COLS, TRADE_COLS } from "@/lib/cols";
 import { supa } from "@/lib/supa";
 import { ago, dur, price, raised, short, usd } from "@/lib/format";
 import { rowToLane, type GradRow, type TokenRow } from "@/lib/types";
@@ -69,16 +70,16 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
   useEffect(() => {
     const s = supa();
     const chans = [
-      s.channel(`tok-${mint}`).on("postgres_changes", { event: "*", schema: "public", table: "pod_tokens", filter: `mint=eq.${mint}` }, (m) => {
+      s.channel(`tok-${mint}`).on("postgres_changes", { event: "*", schema: "public", table: "pod_tokens", filter: `mint=eq.${mint}`, select: TOKEN_COLS.split(",") }, (m) => {
         if (m.new && (m.new as TokenRow).mint) setToken(m.new as TokenRow);
       }),
-      s.channel(`tr-${mint}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "pod_trades", filter: `mint=eq.${mint}` }, (m) => {
+      s.channel(`tr-${mint}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "pod_trades", filter: `mint=eq.${mint}`, select: TRADE_COLS.split(",") }, (m) => {
         const tr = m.new as Trade;
         setTrades((a) => (a.some((x) => x.tx === tr.tx) ? a : [tr, ...a].slice(0, 60)));
       }),
     ];
     chans.forEach((c) => c.subscribe());
-    s.from("pod_trades").select("tx,t,side,amount,usd,price_usd,wallet").eq("mint", mint).order("t", { ascending: false }).limit(40)
+    s.from("pod_trades").select(TRADE_COLS).eq("mint", mint).order("t", { ascending: false }).limit(40)
       .then(({ data }) => data && setTrades(data as Trade[]));
     return () => {
       chans.forEach((c) => s.removeChannel(c));
@@ -90,7 +91,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
     const s = supa();
     const c = s
       .channel(`cd-${pool}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "pod_candles", filter: `pool=eq.${pool}` }, (m) => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "pod_candles", filter: `pool=eq.${pool}`, select: CANDLE_COLS.split(",") }, (m) => {
         const r = m.new as { i: string; t: number; o: number; h: number; l: number; c: number; v: number };
         if (!r || r.i !== "1s") return;
         setLive((a) => {

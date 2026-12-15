@@ -45,11 +45,6 @@ export interface GradRow {
   curve: string | null;
   created_at: string | null;
   graduated_at: string;
-  helius_at: string | null;
-  helius_src: string | null;
-  cg_at: string | null;
-  lag_ms: number | null;
-  first_source: string | null;
   ttg_s: number | null;
   dev_buy_pct: number | null;
   sniper_pct: number | null;

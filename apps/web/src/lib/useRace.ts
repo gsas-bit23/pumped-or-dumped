@@ -19,7 +19,7 @@ function start() {
   const s = supa();
   const ch = s
     .channel("race")
-    .on("postgres_changes", { event: "*", schema: "public", table: "pod_radar", filter: "id=eq.race" }, (msg) => {
+    .on("postgres_changes", { event: "*", schema: "public", table: "pod_radar", filter: "id=eq.race", select: ["frame"] }, (msg) => {
       const fr = (msg.new as { frame?: Frame })?.frame;
       if (fr) publish(fr);
     })

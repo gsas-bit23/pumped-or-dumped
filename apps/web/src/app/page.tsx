@@ -8,14 +8,13 @@ import Ticker from "@/components/Ticker";
 import LandingMotion from "@/components/LandingMotion";
 import CoinBuddy, { TokenLogo } from "@/components/CoinBuddy";
 import CgBadge from "@/components/CgBadge";
+import { GRAD_CARD_COLS } from "@/lib/cols";
 import { sel } from "@/lib/db";
 import { studySummary } from "@/lib/study";
 import { ret, sym } from "@/lib/format";
 import type { Frame, GradRow } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const COLS = "mint,launchpad,name,symbol,image,graduated_at,helius_at,cg_at,lag_ms,first_source,ttg_s,ret_1h,verdict,stage,source,note";
 
 function Rise({ children, d, className = "" }: { children: React.ReactNode; d: number; className?: string }) {
   return (
@@ -28,8 +27,8 @@ function Rise({ children, d, className = "" }: { children: React.ReactNode; d: n
 export default async function Home() {
   const [fr, grads, judged, study, calls] = await Promise.all([
     sel<{ frame: Frame }>("pod_radar?id=eq.race&select=frame").catch(() => []),
-    sel<GradRow>(`pod_graduations?launchpad=eq.pumpfun&source=eq.live&order=graduated_at.desc&limit=3&select=${COLS}`).catch(() => []),
-    sel<GradRow>(`pod_graduations?launchpad=eq.pumpfun&verdict=not.is.null&image=not.is.null&order=graduated_at.desc&limit=12&select=${COLS}`).catch(() => []),
+    sel<GradRow>(`pod_graduations?launchpad=eq.pumpfun&source=eq.live&order=graduated_at.desc&limit=3&select=${GRAD_CARD_COLS}`).catch(() => []),
+    sel<GradRow>(`pod_graduations?launchpad=eq.pumpfun&verdict=not.is.null&image=not.is.null&order=graduated_at.desc&limit=12&select=${GRAD_CARD_COLS}`).catch(() => []),
     studySummary().catch(() => null),
     sel<{ pda: string }>("pod_calls?select=pda&limit=5000").catch(() => []),
   ]);
