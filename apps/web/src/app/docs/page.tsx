@@ -58,7 +58,7 @@ export default function Docs() {
         ].map(([t, d], i) => (
           <li key={i} className="card flex gap-3 p-4">
             <span className="display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flag text-base text-ink ring-[3px] ring-ink">{i + 1}</span>
-            <div><div className="display text-base text-ink">{t}</div><div className="mt-1 text-sm">{d}</div></div>
+            <div><div className="display text-base text-ink">{t}</div><p className="!mb-0 !mt-1 text-sm">{d}</p></div>
           </li>
         ))}
       </ol>

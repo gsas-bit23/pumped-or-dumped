@@ -17,12 +17,13 @@ export function PodMark({ id = "podm", className = "", cells = 4, title }: { id?
 /** Header lockup: mark + POD wordmark (Bungee) + "PUMPED OR DUMPED" in stamp colours. */
 export default function Logo() {
   return (
-    <Link href="/" aria-label="POD, Pumped or Dumped: home" className="group flex items-center gap-2.5 leading-none">
+    <Link href="/" className="group flex items-center gap-2.5 leading-none">
       <PodMark id="podm-hdr" className="h-9 w-9 transition-transform duration-300 ease-[var(--ease-pop)] group-hover:-translate-y-0.5 group-hover:-rotate-3 sm:h-10 sm:w-10" />
-      <span className="flex flex-col" aria-hidden>
+      <span className="flex flex-col">
         <span className="display text-[26px] leading-[0.95] text-ink sm:text-[28px]">POD</span>
         <span className="mt-[3px] text-[9.5px] font-bold uppercase leading-none tracking-[0.16em] sm:text-[10px]">
           <span className="text-pumpink">Pumped</span> <span className="text-mute">or</span> <span className="text-dumpink">Dumped</span>
+          <span className="sr-only"> home</span>
         </span>
       </span>
     </Link>
