@@ -82,7 +82,7 @@ export default function WalletBits() {
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   return (
     <div className="relative" ref={box}>
-      <button onClick={() => { setOpen(!open); setErr(""); }} aria-expanded={open} aria-haspopup="menu" className="btn btn-ink min-h-11 whitespace-nowrap px-3.5 py-2 text-sm" disabled={busy}>
+      <button onClick={() => { setOpen(!open); setErr(""); }} aria-expanded={open} aria-haspopup="menu" className="btn btn-flag !min-h-10 whitespace-nowrap rounded-full border-2 border-ink px-4 py-1.5 text-sm !shadow-[0_3px_0_var(--ink)] hover:!shadow-[0_4px_0_var(--ink)]" disabled={busy}>
         {busy ? "Signing…" : "Sign in"}
       </button>
       {open && (

@@ -5,7 +5,7 @@ import WalletBits from "@/components/WalletBits";
 import CgBadge from "@/components/CgBadge";
 import Providers from "@/components/Providers";
 import NavLinks from "@/components/NavLinks";
-import Logo from "@/components/Logo";
+import Logo, { PodMark } from "@/components/Logo";
 import { SITE_DESC, SITE_NAME, siteUrl } from "@/lib/site";
 
 const bungee = Bungee({ variable: "--font-bungee", weight: "400", subsets: ["latin"], display: "swap" });
@@ -51,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="checker-band h-2 w-full" aria-hidden />
             <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-6 text-sm text-mute sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex items-center gap-3">
-                <span className="display text-lg text-ink">POD</span>
+                <span className="flex items-center gap-2">
+                  <PodMark id="podm-ftr" className="h-7 w-7" />
+                  <span className="display text-lg text-ink">POD</span>
+                </span>
                 <span>Not financial advice. Practice calls use Solana devnet — no real money.</span>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OgBrand, ogFonts } from "@/lib/og";
 import { sel } from "@/lib/db";
 import { dur, ipfsGateway, isMint, ret, sym } from "@/lib/format";
 
@@ -24,24 +25,21 @@ export default async function Image({ params }: { params: Promise<{ mint: string
   const line2 = g ? (verdict ? `${verdict} ${ret(g.ret_1h)} in 1h` : "Verdict pending") : "Still racing";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f3f5fb", color: "#0f1330", borderTop: "28px solid #2637d4", padding: 64, fontFamily: "sans-serif" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
-          <div style={{ fontSize: 64, fontWeight: 900, color: "#2637d4" }}>POD</div>
-          <div style={{ fontSize: 28, color: "#555c80" }}>Pumped or Dumped</div>
-        </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f3f5fb", color: "#0f1330", borderTop: "28px solid #2637d4", padding: 64, fontFamily: "Rubik" }}>
+        <OgBrand size={64} />
         <div style={{ display: "flex", alignItems: "center", gap: 48, marginTop: 60 }}>
           <div style={{ width: 240, height: 240, borderRadius: 240, border: "16px solid #0f1330", display: "flex", overflow: "hidden", background: "#e7ebf6" }}>
             {logo ? <img src={logo} width={208} height={208} style={{ objectFit: "cover" }} alt="" /> : null}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ fontSize: 88, fontWeight: 900 }}>{`$${s.slice(0, 12)}`}</div>
+            <div style={{ fontSize: 88, fontWeight: 800 }}>{`$${s.slice(0, 12)}`}</div>
             <div style={{ fontSize: 44, color: "#0f1330" }}>{line1}</div>
-            <div style={{ fontSize: 52, fontWeight: 900, color }}>{line2}</div>
+            <div style={{ fontFamily: "Bungee", fontSize: 50, color }}>{line2}</div>
           </div>
         </div>
-        <div style={{ marginTop: "auto", fontSize: 24, color: "#555c80", display: "flex" }}>Data by Coingecko API · curve data from Solana</div>
+        <div style={{ marginTop: "auto", fontSize: 24, color: "#555c80", display: "flex" }}>Data by Coingecko API · race data from Solana</div>
       </div>
     ),
-    size,
+    { ...size, fonts: ogFonts() },
   );
 }
