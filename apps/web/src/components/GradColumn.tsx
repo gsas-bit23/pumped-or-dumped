@@ -34,7 +34,7 @@ function GradCard({ g }: { g: GradRow }) {
           {g.ttg_s != null && <span className="text-mute"> · raced {dur(g.ttg_s)}</span>}
         </div>
       </div>
-      <Stamp v={g.verdict} small />
+      <Stamp v={g.verdict} noData={!!g.note} small />
     </Link>
   );
 }

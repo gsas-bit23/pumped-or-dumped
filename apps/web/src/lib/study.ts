@@ -55,6 +55,7 @@ export async function studySummary() {
   const all = await allGraduations();
   const judged = all.filter((r) => r.verdict);
   const live = all.filter((r) => r.source === "live");
+  const history = all.filter((r) => r.source === "backfill"); // newest first, like `all`
   const horizons = [
     ["+5m", "ret_5m"],
     ["+1h", "ret_1h"],
@@ -118,7 +119,12 @@ export async function studySummary() {
     total: all.length,
     live: live.length,
     liveJudged: judged.filter((r) => r.source === "live").length,
+    /** hour not up yet (a note is only written when CoinGecko had no pool/candles to judge) */
+    waiting: live.filter((r) => !r.verdict && !r.note).length,
+    noData: live.filter((r) => !r.verdict && r.note).length,
     backfill: all.length - live.length,
+    /** graduation dates covered by the one-off history import, oldest and newest */
+    backfillRange: history.length ? ([history[history.length - 1].graduated_at, history[0].graduated_at] as const) : null,
     judged: judged.length,
     pumped: judged.filter((r) => r.verdict === "PUMPED").length,
     pumpedPct: judged.length ? (judged.filter((r) => r.verdict === "PUMPED").length / judged.length) * 100 : null,

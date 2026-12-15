@@ -1,4 +1,4 @@
-// POD rules: one definition used by the worker, the web app, /docs and the devnet grader.
+// POD rules: one definition used by the worker, the web app and the devnet grader.
 
 /**
  * PUMPED / DUMPED rule. Entry = graduation price p0 (open of the first 1-minute CoinGecko candle of the
@@ -58,7 +58,7 @@ export function gradeCall(f: CallFacts): { status: number; reason: string } | nu
   return { status: win ? CALL_STATUS.WON : CALL_STATUS.LOST, reason: `graduated, ${v}` };
 }
 
-// ---------------- Likely Pump / Likely Dump score (transparent, documented on /docs) ----------------
+// ---------------- Likely Pump / Likely Dump score (transparent, documented in docs/TECHNICAL.md) ----------------
 export interface ScoreInput {
   velocity: number | null; // %/min curve fill
   sniperPct: number | null; // % of supply bought by non-dev wallets in the creation slot + next slot

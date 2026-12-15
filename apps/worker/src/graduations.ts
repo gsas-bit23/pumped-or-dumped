@@ -1,8 +1,8 @@
-// Graduation detection from two independent sources and lag measurement:
+// Graduation detection from two independent sources:
 //  - Helius: curve `complete` flag (accountSubscribe on tracked curves / sweep) and pump.fun migration
 //    transactions (logsSubscribe mentioning the migration authority), both timestamped on receipt.
 //  - CoinGecko: G4 `launchpad_graduated` events, timestamped on receipt.
-// lag_ms = CoinGecko receive time - Helius receive time (same clock, this process).
+// Both receive times are stored for monitoring.
 import { ingestSafe } from "./db.ts";
 import { hrpc, getMultipleAccounts, heliusStd } from "./helius.ts";
 import { log } from "./env.ts";

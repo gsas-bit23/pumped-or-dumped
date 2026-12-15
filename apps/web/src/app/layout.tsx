@@ -17,8 +17,9 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: "%s · POD" },
   description: SITE_DESC,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "POD", title: SITE_NAME, description: SITE_DESC, url: "/" },
-  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESC },
+  // no title/description here: Next fills them from each page's own metadata, so shared links match the page
+  openGraph: { type: "website", siteName: "POD" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#2637d4", width: "device-width", initialScale: 1 };
 

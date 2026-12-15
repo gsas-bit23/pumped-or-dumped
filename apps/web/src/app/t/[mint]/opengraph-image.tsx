@@ -10,8 +10,8 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   const [g] = isMint(mint)
-    ? await sel<{ symbol: string | null; image: string | null; ttg_s: number | null; ret_1h: number | null; verdict: string | null }>(
-        `pod_graduations?mint=eq.${mint}&select=symbol,image,ttg_s,ret_1h,verdict`, 60).catch(() => [])
+    ? await sel<{ symbol: string | null; image: string | null; ttg_s: number | null; ret_1h: number | null; verdict: string | null; note: string | null }>(
+        `pod_graduations?mint=eq.${mint}&select=symbol,image,ttg_s,ret_1h,verdict,note`, 60).catch(() => [])
     : [];
   const [t] = !g && isMint(mint)
     ? await sel<{ symbol: string | null; image: string | null; progress: number | null }>(`pod_tokens?mint=eq.${mint}&select=symbol,image,progress`, 30).catch(() => [])
@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ mint: string
   const verdict = g?.verdict;
   const color = verdict === "PUMPED" ? "#04784a" : verdict === "DUMPED" ? "#c8133c" : "#555c80";
   const line1 = g ? (g.ttg_s != null ? `Graduated in ${dur(g.ttg_s)}` : "Graduated") : `Race to graduation: ${(t?.progress ?? 0).toFixed(0)}%`;
-  const line2 = g ? (verdict ? `${verdict} ${ret(g.ret_1h)} in 1h` : "Verdict pending") : "Still racing";
+  const line2 = g ? (verdict ? `${verdict} ${ret(g.ret_1h)} in 1h` : g.note ? "No price data" : "Verdict pending") : "Still racing";
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f3f5fb", color: "#0f1330", borderTop: "28px solid #2637d4", padding: 64, fontFamily: "Rubik" }}>

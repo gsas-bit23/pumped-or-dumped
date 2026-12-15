@@ -1,6 +1,6 @@
 // On-demand streams: while someone views /t/[mint], the web app upserts pod_watch (TTL). The worker streams
-// CoinGecko G2 trades + G3 1s candles for at most MAX_WATCH pools, and Helius transactionSubscribe on the same
-// pools to measure how far CoinGecko trades trail the chain.
+// CoinGecko G2 trades + G3 1s candles for at most MAX_WATCH pools, and Helius transactionSubscribe (signatures only)
+// on the same pools for stream monitoring.
 import { channelAllowed } from "@pod/shared/budget";
 import { env, log } from "./env.ts";
 import { select, ingestSafe } from "./db.ts";
@@ -32,7 +32,7 @@ export async function syncWatch(cgws: CgSocket) {
   watchStats.pools = pools.length;
   cgws.setPools("G2", allowed2 ? pools : []);
   cgws.setPools("G3", allowed3 ? pools : []);
-  // Helius side of the trade-latency race (signatures only, processed commitment)
+  // Helius signatures for the same pools (processed commitment), for stream monitoring
   for (const k of heliusAtlas.keys()) if (!poolMint.has(k.slice(3))) heliusAtlas.unsubscribe(k);
   for (const p of allowed2 ? pools : []) {
     heliusAtlas.subscribe(

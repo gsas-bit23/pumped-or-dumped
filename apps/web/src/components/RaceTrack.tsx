@@ -103,7 +103,7 @@ export default function RaceTrack({ initial, lanesMax = 12, heading = "h2" }: { 
           <H id="race-title" className="display mt-1 text-[26px] sm:text-4xl">Who&apos;s graduating next?</H>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-ink2">
-          <span className="chip px-3 py-1.5"><b className="num text-ink">{frame?.stats.launches1h ?? "–"}</b> new coins in the last hour</span>
+          <span className="chip px-3 py-1.5"><b className="num text-ink">{frame?.stats.launches1h ?? "–"}</b> new Solana coins in the last hour</span>
           <span className="chip px-3 py-1.5"><b className="num text-ink">{frame?.stats.tracked ?? "–"}</b> being watched</span>
         </div>
       </div>

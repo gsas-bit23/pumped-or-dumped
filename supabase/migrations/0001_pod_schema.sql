@@ -85,7 +85,7 @@ create table if not exists public.pod_graduations (
 create index if not exists pod_grad_time_idx on public.pod_graduations (graduated_at desc);
 create index if not exists pod_grad_check_idx on public.pod_graduations (next_check_at) where stage < 3;
 
--- Measured latency samples (CoinGecko receive time minus Helius receive time, same clock).
+-- Stream monitoring samples (receive times of the same event on both streams).
 create table if not exists public.pod_latency (
   id bigserial primary key,
   kind text not null,

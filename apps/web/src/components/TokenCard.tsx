@@ -51,6 +51,9 @@ export function SafetyBadges({ l }: { l: Lane }) {
   );
 }
 
+/** The guide (/docs) explains the quick read in words; the points table lives in the repo docs. */
+const FORMULA_URL = "https://github.com/gsas-bit23/pumped-or-dumped/blob/main/docs/TECHNICAL.md#quick-read-points";
+
 const PLAIN: Record<string, string> = {
   speed: "Race speed",
   flow: "Buyers vs sellers (5 min)",
@@ -92,7 +95,7 @@ export function ScoreBox({ l }: { l: Lane }) {
             </li>
           ))}
           <li className="pt-1 text-mute">
-            A simple points check, not a prediction and not advice. <Link href="/docs#quick-read" className="underline">Full formula</Link>
+            A simple points check, not a prediction and not advice. <a href={FORMULA_URL} target="_blank" rel="noreferrer" className="underline">Full formula</a>
           </li>
         </ul>
       )}

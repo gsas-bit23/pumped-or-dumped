@@ -5,14 +5,14 @@ import { sym } from "@/lib/format";
 import { laneScore, type Frame } from "@/lib/types";
 import { useRace } from "@/lib/useRace";
 
-/** Hero-size live track: the 4 coins closest to graduation right now (real frame, same feed as the full race). */
+/** Hero-size live track: the 4 furthest-along coins among the current race lanes (real frame, same feed as the full race). */
 export default function MiniTrack({ initial }: { initial: Frame | null }) {
   const frame = useRace(initial);
   const lanes = [...(frame?.lanes ?? [])].filter((l) => !l.g).sort((a, b) => b.p - a.p).slice(0, 4);
   return (
     <div className="track-surface on-track relative overflow-hidden rounded-[22px] p-3 ring-[3px] ring-ink" style={{ height: 4 * 66 + 44 }}>
       <div className="mb-1 flex justify-between pl-7 text-[10px] font-extrabold uppercase tracking-wider text-white/85">
-        <span>Live · closest to the line</span>
+        <span>Live · front runners</span>
         <span className="text-flag">100% 🎓</span>
       </div>
       <div className="checker absolute bottom-3 right-3 top-9 w-4 rounded-sm" aria-hidden />

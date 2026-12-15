@@ -1,7 +1,7 @@
 /**
  * Columns the browser gets, for both REST selects and Realtime `select`. Realtime sends the full changed row unless
- * `select` is set, and a whole row read by a server page ends up in the HTML, so always use these lists. The worker's
- * provider receive times and comparisons stay server-side.
+ * `select` is set, and a whole row read by a server page ends up in the HTML, so always use these lists. The site never
+ * requests the worker's provider receive times.
  */
 export const GRAD_CARD_COLS = "mint,launchpad,name,symbol,image,graduated_at,ttg_s,ret_1h,verdict,stage,source,note";
 export const GRAD_PAGE_COLS = "mint,name,symbol,image,created_at,graduated_at,ttg_s,ret_5m,ret_1h,ret_6h,ret_24h,peak_1h,mdd_24h,verdict,note";

@@ -52,8 +52,8 @@ export default function Docs() {
         {[
           ["Watch the race", <>Open the <A href="/#race">live race</A>. Each runner is a new pump.fun coin. The further right it is, the closer it is to 100%. At 100% it “graduates” and starts trading on a normal market.</>],
           ["Tap a runner", <>You get its <b>safety check</b> (red flags in plain words) and our <b>quick read</b>.</>],
-          ["Look up a coin you heard about", <>Paste its address or pump.fun link into the box on the home page to open its page, with a live price chart and live trades.</>],
-          ["See how graduates end up", <>On <A href="/study">Results</A>, every graduated coin gets a <b className="text-pumpink">PUMPED</b> or <b className="text-dumpink">DUMPED</b> stamp one hour later. Most get dumped, which is good to know before you buy.</>],
+          ["Look up a coin you heard about", <>Paste its address or pump.fun link into the box on the home page to open its page, with a live price chart and live trades. This works for coins POD has seen: recent pump.fun coins and graduates.</>],
+          ["See how graduates end up", <>On <A href="/study">Results</A>, the graduated coins we followed get a <b className="text-pumpink">PUMPED</b> or <b className="text-dumpink">DUMPED</b> stamp one hour later. Most get dumped, which is good to know before you buy.</>],
           ["Practice a call (optional, free)", <>Guess how a racing coin will end up and see if you were right. It uses test coins only. <a className="font-semibold text-track underline underline-offset-2" href="#calls">How it works</a>.</>],
         ].map(([t, d], i) => (
           <li key={i} className="card flex gap-3 p-4">
@@ -67,12 +67,12 @@ export default function Docs() {
       <div className="card grid gap-3 p-4 sm:grid-cols-3">
         <div className="space-y-2"><Stamp v="PUMPED" /><p className="text-sm">One hour after graduating, the price is <b>higher</b> than its first price on the new market.</p></div>
         <div className="space-y-2"><Stamp v="DUMPED" /><p className="text-sm">One hour after graduating, the price is the <b>same or lower</b>.</p></div>
-        <div className="space-y-2"><Stamp v={null} /><p className="text-sm">The coin graduated less than an hour ago. Check back soon.</p></div>
+        <div className="space-y-2"><Stamp v={null} /><p className="text-sm">The coin graduated about an hour ago or less. Check back soon. Small lists say WAIT. <b>NO DATA</b> means CoinGecko had no prices to judge it.</p></div>
       </div>
       <p className="text-sm">Why one hour? The first minutes after graduating are chaotic, and one hour is long enough to see where a coin settles. Coin pages also show the move after 5 minutes, 6 hours and 1 day.</p>
 
       <H id="safety">The safety check</H>
-      <p>Every runner and coin page has one. <b className="text-pumpink">✓ green</b> is a good sign, <b className="text-flagink">! yellow</b> means be careful, <b className="text-dumpink">✕ red</b> is a warning, and <b>?</b> means we haven&apos;t checked yet.</p>
+      <p>Every coin still in the race has one, on its card and its page. <b className="text-pumpink">✓ green</b> is a good sign, <b className="text-flagink">! yellow</b> means be careful, <b className="text-dumpink">✕ red</b> is a warning, and <b>?</b> means we haven&apos;t checked yet.</p>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         <li><b>Can the creator print more coins or freeze wallets?</b> If yes, that&apos;s red. pump.fun coins normally can&apos;t.</li>
         <li><b>Creator&apos;s own buy:</b> how much the creator bought at launch. A big share means they can sell a lot later.</li>
@@ -98,9 +98,10 @@ export default function Docs() {
         <li><b>PUMPED</b> wins if the coin graduates within a day and gets the PUMPED stamp.</li>
         <li><b>DUMPED</b> wins if it doesn&apos;t graduate within a day, or gets the DUMPED stamp.</li>
         <li><b>FAST FINISH</b> wins if it graduates within 30 minutes.</li>
+        <li>If the coin had already graduated when you called it, or POD missed its graduation, the call is <b>VOID</b> and doesn&apos;t count.</li>
       </ul>
       <p className="text-sm">
-        POD checks the result for you with real CoinGecko prices. The <A href="/calls">leaderboard</A> ranks callers by how often they&apos;re right.
+        POD checks the result for you: real CoinGecko prices for PUMPED and DUMPED, the graduation time for FAST FINISH. The <A href="/calls">leaderboard</A> ranks callers by how often they&apos;re right.
         Every call and result is saved on Solana&apos;s test network, so anyone can check it. See the{" "}
         <Ext href={`https://explorer.solana.com/address/${POD_PROGRAM_ID.toBase58()}?cluster=devnet`}>POD calls record on Solana Explorer</Ext>.
       </p>
@@ -108,12 +109,12 @@ export default function Docs() {
       <H id="study">The Results page</H>
       <p>
         <A href="/study">Results</A> shows how thousands of graduated pump.fun coins actually did: the share that got PUMPED vs DUMPED, the typical move after an hour and a day,
-        and whether things like racing fast or lots of launch bots made any difference. It includes coins POD watched live plus earlier graduates from the past week, and it updates every minute.
+        and whether things like racing fast or lots of launch bots made any difference. It includes coins POD watched live plus about 2,200 earlier graduates from the week before POD started (December 5 to 11, 2026), and it updates every minute.
       </p>
 
       <H id="sources">Where the data comes from</H>
       <ul className="list-disc space-y-1 pl-5">
-        <li><b>Prices, charts, live trades and every PUMPED / DUMPED verdict:</b> <Ext href="https://www.coingecko.com/en/api">Data by Coingecko API</Ext>. CoinGecko also tells POD about every new launch and graduation.</li>
+        <li><b>Prices, charts, live trades and every PUMPED / DUMPED verdict:</b> <Ext href="https://www.coingecko.com/en/api">Data by Coingecko API</Ext>. CoinGecko also tells POD about new launches and graduations.</li>
         <li><b>The race and safety check:</b> read straight from the <b>Solana</b> blockchain (the public record of every coin and trade), through <Ext href="https://www.helius.dev">Helius</Ext>, a service for reading Solana data.</li>
         <li><b>Practice calls:</b> saved on Solana&apos;s free test network (devnet).</li>
       </ul>
@@ -121,7 +122,8 @@ export default function Docs() {
       <H id="limits">Limits</H>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         <li><b>Not financial advice.</b> POD never asks you to buy anything and never touches real money.</li>
-        <li>Only pump.fun coins are in the race.</li>
+        <li>Only pump.fun coins are in the race, and the track shows the ones closest to finishing, not every coin.</li>
+        <li>POD can miss coins while its live feed is offline, and it forgets coins that stall for a long time.</li>
         <li>Brand-new coins can take a few minutes to get a price, and some checks can show “not known yet” for a while.</li>
         <li>Some coins jump by more than 1,000% in their first minute after graduating, usually when the creator bought everything at once. Normal buyers rarely get that price, so Results uses typical (middle) values, not averages.</li>
         <li>Groups with only a few coins on Results are noisy. Check the coin count before reading much into them.</li>

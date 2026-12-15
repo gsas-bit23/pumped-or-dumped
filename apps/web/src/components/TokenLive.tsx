@@ -223,7 +223,7 @@ export default function TokenLive({ mint, token: t0, grad }: { mint: string; tok
             <dt className="text-ink2">Market (pool)</dt>
             <dd className="num text-right">{pool ? <a className="tap text-track underline underline-offset-2" href={`https://www.geckoterminal.com/solana/pools/${pool}`} target="_blank" rel="noreferrer">{short(pool)}</a> : "–"}</dd>
           </dl>
-          <p className="mt-3 text-[11px] text-mute">Buyers/sellers via CoinGecko · everything else read from the Solana blockchain.</p>
+          <p className="mt-3 text-[11px] text-mute">Birth time, buyers/sellers and market via CoinGecko · everything else read from the Solana blockchain.</p>
         </section>
       </div>
     </div>

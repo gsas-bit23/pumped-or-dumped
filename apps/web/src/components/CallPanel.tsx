@@ -9,7 +9,7 @@ import { price as fmtPrice } from "@/lib/format";
 const DEVNET = process.env.NEXT_PUBLIC_DEVNET_RPC || "https://api.devnet.solana.com";
 const KINDS = [
   { k: 0, label: "PUMPED", sub: "Graduates within 24h and is higher 1h later", cls: "bg-pump text-ink" },
-  { k: 1, label: "DUMPED", sub: "Never graduates, or is lower 1h after graduating", cls: "bg-dumpink text-white" },
+  { k: 1, label: "DUMPED", sub: "Doesn't graduate within 24h, or isn't higher 1h after", cls: "bg-dumpink text-white" },
   { k: 2, label: "FAST FINISH", sub: "Graduates within the next 30 minutes", cls: "bg-flag text-ink" },
 ];
 

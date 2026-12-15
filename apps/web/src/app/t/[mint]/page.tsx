@@ -17,12 +17,18 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/t/[mint]">) {
   const { mint } = await params;
   if (!isMint(mint)) return { title: "Coin not found", robots: { index: false } };
-  const [t] = await sel<{ symbol: string | null; verdict: string | null }>(`pod_graduations?mint=eq.${mint}&select=symbol,verdict`, 60).catch(() => []);
+  const [t] = await sel<{ symbol: string | null; verdict: string | null; note: string | null }>(`pod_graduations?mint=eq.${mint}&select=symbol,verdict,note`, 60).catch(() => []);
   const [k] = t ? [] : await sel<{ symbol: string | null }>(`pod_tokens?mint=eq.${mint}&select=symbol`, 60).catch(() => []);
   const s = t?.symbol ?? k?.symbol;
   const name = s ? `$${symbol(s)}` : short(mint);
   return {
-    title: t?.verdict ? `${name} — ${t.verdict} 1h after graduating` : `${name} — live race to graduation`,
+    title: t?.verdict
+      ? `${name} — ${t.verdict} 1h after graduating`
+      : t
+        ? `${name} — graduated, ${t.note ? "no price data" : "result pending"}`
+        : k
+          ? `${name} — live race to graduation`
+          : `${name} — not on our track`,
     description: `${name} on POD: live race to graduation, safety check in plain words, price chart and what happened after graduating. Data by CoinGecko API.`,
     alternates: { canonical: `/t/${mint}` },
   };
@@ -52,8 +58,8 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
         <div className="checker mx-auto h-12 w-12 rounded-lg ring-[3px] ring-ink" aria-hidden />
         <h1 className="display text-3xl">Not on our track</h1>
         <p className="text-ink2">
-          POD follows <b>pump.fun</b> coins once they are 3% of the way to graduation, plus every pump.fun graduation it sees. This address
-          (<span className="num">{short(mint, 6)}</span>) isn&apos;t one of them yet — it may be too new, from another launchpad, or not a coin address.
+          POD follows new <b>pump.fun</b> coins as they start filling up, plus the pump.fun graduations it sees. This address
+          (<span className="num">{short(mint, 6)}</span>) isn&apos;t one of them — it may be too new, stalled long ago, from before POD started watching, from another launchpad, or not a coin address.
         </p>
         <div className="mx-auto max-w-lg text-left">
           <PasteBox size="sm" />
@@ -62,6 +68,8 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
       </div>
     );
   const cohort = study?.survival ?? [];
+  // stage 4 without a verdict: the hour passed but CoinGecko had no candles to judge it
+  const noData = !!grad && !grad.verdict && !!grad.note;
   const graduated = !!grad || token?.status === "graduated";
   const status = graduated ? "Graduated 🎓" : token?.status === "dead" ? "Stalled" : "Still racing";
   return (
@@ -81,9 +89,9 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
         </div>
         {grad && (
           <div className="text-right">
-            <Stamp v={grad.verdict} />
+            <Stamp v={grad.verdict} noData={noData} />
             <div className="mt-2 text-xs text-ink2">
-              {grad.verdict ? <>1 hour after graduating: <b className="num text-ink">{ret(grad.ret_1h)}</b></> : "Verdict 1 hour after graduating"}
+              {grad.verdict ? <>1 hour after graduating: <b className="num text-ink">{ret(grad.ret_1h)}</b></> : noData ? "No price data, so no verdict" : "Verdict 1 hour after graduating"}
             </div>
           </div>
         )}
@@ -104,7 +112,7 @@ export default async function TokenPage({ params }: PageProps<"/t/[mint]">) {
               return (
                 <div key={k} className="rounded-2xl bg-paper p-3">
                   <div className="text-xs text-ink2">{label}</div>
-                  <div className={`num text-2xl font-medium ${v == null ? "text-mute" : v > 0 ? "text-pumpink" : "text-dumpink"}`}>{v == null ? "pending" : ret(v)}</div>
+                  <div className={`num text-2xl font-medium ${v == null ? "text-mute" : v > 0 ? "text-pumpink" : "text-dumpink"}`}>{v == null ? (noData ? "no data" : "pending") : ret(v)}</div>
                   <div className="text-[11px] text-mute">typical graduate <span className="num">{ret(c?.median)}</span></div>
                 </div>
               );

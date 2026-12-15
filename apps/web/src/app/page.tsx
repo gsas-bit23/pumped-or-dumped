@@ -33,6 +33,8 @@ export default async function Home() {
     sel<{ pda: string }>("pod_calls?select=pda&limit=5000").catch(() => []),
   ]);
   const frame = fr[0]?.frame ?? null;
+  // eslint-disable-next-line react-hooks/purity -- server render: is the race feed fresh right now?
+  const live = frame != null && Date.now() - frame.t < 60_000;
   const example = frame?.lanes.find((l) => !l.g) ?? null;
   const pumped = study?.pumpedPct ?? null;
   const mostlyDumped = pumped != null && pumped < 50;
@@ -44,8 +46,8 @@ export default async function Home() {
       <section className="grid items-center gap-8 lg:grid-cols-[1.08fr_1fr] lg:gap-12" aria-labelledby="hero-title">
         <div className="min-w-0">
           <div className="kicker flex items-start gap-2 text-track">
-            <span className="live-dot mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full bg-dump" aria-hidden />
-            <span>Live pump.fun race{frame ? <> · {frame.stats.launches1h} new coins in the last hour</> : null}</span>
+            <span className={`mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full ${live ? "live-dot bg-dump" : "bg-mute"}`} aria-hidden />
+            <span>{live ? <>Live pump.fun race · {frame.stats.launches1h} new Solana coins in the last hour</> : "Pump.fun race · live feed reconnecting"}</span>
           </div>
           <h1 id="hero-title" className="display mt-3 text-[40px] leading-[0.95] min-[400px]:text-[46px] sm:text-6xl xl:text-7xl">
             <Rise d={0}>Watch the race</Rise>

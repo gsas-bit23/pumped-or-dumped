@@ -13,6 +13,8 @@ export const metadata = {
   alternates: { canonical: "/study" },
 };
 
+const day = (t: string) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
 function Tile({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "pump" | "dump" }) {
   return (
     <div className="card p-4">
@@ -75,7 +77,7 @@ export default async function Study() {
           <div className="kicker text-track">Results · after graduation</div>
           <h1 className="display mt-1 text-3xl sm:text-5xl">How graduates end up</h1>
           <p className="mt-2 max-w-2xl text-ink2">
-            Every pump.fun coin that reaches 100% “graduates” to a normal market. We follow each one and stamp it <b className="text-pumpink">PUMPED</b> if
+            A pump.fun coin that reaches 100% “graduates” to a normal market. We follow the graduates we see and stamp each one <b className="text-pumpink">PUMPED</b> if
             its price is higher 1 hour later, or <b className="text-dumpink">DUMPED</b> if it isn&apos;t. Updated every minute.
           </p>
         </div>
@@ -151,7 +153,7 @@ export default async function Study() {
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="latest-h" className="display text-lg">Latest judged graduates</h2>
             <span className="text-xs text-ink2">
-              {s.liveJudged} judged live · {Math.max(0, s.live - s.liveJudged)} waiting for their hour
+              {s.liveJudged} judged live · {s.waiting} waiting for their hour · {s.noData} with no price data
             </span>
           </div>
           <table className="w-full text-sm">
@@ -195,7 +197,7 @@ export default async function Study() {
         <div className="space-y-4">
           <section id="quick-read" className="card scroll-mt-24 p-4" aria-labelledby="qr-h">
             <h2 id="qr-h" className="display text-lg">Is our quick read any good?</h2>
-            <p className="mt-1 text-xs text-ink2">Share that ended up PUMPED, by what the quick read said (using the launch signals we stored at graduation).</p>
+            <p className="mt-1 text-xs text-ink2">Share that ended up PUMPED, by what the quick read said (using only the three signals we store at graduation: launch bots, creator&apos;s buy and biggest wallet).</p>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <div className="rounded-xl bg-paper p-2.5">
                 <div className="text-[11px] text-ink2">said ▲ leaning PUMP</div>
@@ -220,7 +222,7 @@ export default async function Study() {
           </section>
           <section className="card p-4 text-xs text-ink2" aria-label="About the sample">
             <div className="mb-1 font-bold text-ink">About the sample</div>
-            {s.live.toLocaleString()} graduations watched live by POD · {s.backfill.toLocaleString()} earlier graduates from the past week (found with CoinGecko, each checked on Solana) ·{" "}
+            {s.live.toLocaleString()} graduations watched live by POD · {s.backfill.toLocaleString()} earlier graduates{s.backfillRange && <> from {day(s.backfillRange[0])} to {day(s.backfillRange[1])}</>} (found with CoinGecko, each checked on Solana) ·{" "}
             <Link href="/docs#study" className="tap font-semibold text-track underline">how it works</Link>
           </section>
         </div>
