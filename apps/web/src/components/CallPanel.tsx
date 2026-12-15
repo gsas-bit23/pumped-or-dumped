@@ -80,7 +80,7 @@ export default function CallPanel({ mint, symbol }: { mint: string; symbol: stri
           <span className="rounded-full bg-flag px-2.5 py-0.5 text-xs font-bold text-ink">Free practice · Solana devnet · no real money</span>
         </div>
         <p className="mt-2 text-sm text-ink2">
-          Make a prediction and POD grades it automatically with CoinGecko prices. Your call is saved on Solana devnet (a free test network), so
+          Make a prediction and POD grades it automatically (real CoinGecko prices for PUMPED and DUMPED, graduation time for FAST FINISH). Your call is saved on Solana devnet (a free test network), so
           everyone can check it. <Link href="/docs#calls" className="font-semibold text-track underline underline-offset-2">Rules</Link>
         </p>
         {done ? (
