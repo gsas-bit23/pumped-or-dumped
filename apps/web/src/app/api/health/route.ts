@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { limited } from "@/lib/ratelimit";
 import { sel } from "@/lib/db";
+import { publicHealth } from "@/lib/health";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   ]);
   const age = h[0] ? (Date.now() - Date.parse(h[0].updated_at)) / 1000 : null;
   return NextResponse.json(
-    { worker: h[0]?.v ?? null, worker_snapshot_age_s: age, worker_alive: age != null && age < 60, usage_today: usage, cg_key: key[0]?.v ?? null },
+    { worker: publicHealth(h[0]?.v ?? null), worker_snapshot_age_s: age, worker_alive: age != null && age < 60, usage_today: usage, cg_key: key[0]?.v ?? null },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

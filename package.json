@@ -3,7 +3,7 @@
   "private": true,
   "workspaces": ["apps/web", "apps/worker", "packages/shared"],
   "scripts": {
-    "test": "node --test packages/shared/test/*.test.ts apps/worker/test/*.test.ts",
+    "test": "node --test packages/shared/test/*.test.ts apps/worker/test/*.test.ts apps/web/test/*.test.ts",
     "worker": "npm --workspace apps/worker run start",
     "web:dev": "npm --workspace apps/web run dev",
     "web:build": "npm --workspace apps/web run build",

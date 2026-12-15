@@ -137,7 +137,7 @@ Requirements: Node 24 and npm 11. For the program you also need Anchor 0.32.1 an
 npm install
 cp .env.example apps/web/.env.local        # fill the web values
 cp .env.example apps/worker/.env           # fill the worker values and export them
-npm test                                   # shared + worker unit tests
+npm test                                   # shared, worker + web unit tests
 npm run typecheck
 ```
 
