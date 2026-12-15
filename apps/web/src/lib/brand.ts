@@ -1,46 +1,66 @@
 /**
- * POD brand mark: a bold "P" made of a checkered finish flag on a yellow pole, leaning forward like a runner,
- * with the Race Day hard ink shadow, on a cobalt "track" tile. One source for the header, favicon, app icons and OG images.
- * Geometry is on a 64×64 grid.
+ * POD brand mark: a bold "P" whose stem is a yellow flag pole and whose bowl is a checkered finish flag with an
+ * open counter, leaning forward like a runner, with the Race Day hard ink shadow, on a cobalt "track" tile.
+ * One source for the header, footer, favicon, app icons and OG images. Geometry is on a 64×64 grid.
+ *
+ * Two levels of detail share one silhouette:
+ * - "full": the bowl is a fine checker aligned to the bowl's bands (no slivers). Use at ≥ 36px.
+ * - "simple": plain white bowl with a slightly thicker band. Use at 16–32px (favicons, footer), where a checker
+ *   would blur to grey and weaken the P.
  */
 export const BRAND = { track: "#2637d4", ink: "#0f1330", flag: "#ffd23f", white: "#ffffff", paper: "#f3f5fb" } as const;
 
 type MarkOpts = {
   /** unique id for the clip path (several marks can be on one page) */
   id?: string;
-  /** checker cells across the flag: 4 for normal sizes, 3 for tiny favicons */
-  cells?: 3 | 4;
-  /** "tile" = rounded cobalt tile, "square" = full-bleed cobalt (apple icon / maskable), "none" = flag only */
+  /** "full" (checkered bowl, default) or "simple" (plain bowl for tiny sizes) */
+  detail?: "full" | "simple";
+  /** "tile" = rounded cobalt tile, "square" = full-bleed cobalt (apple icon / maskable), "none" = mark only */
   bg?: "tile" | "square" | "none";
-  /** scale the flag inside the tile (default 1.1); used for maskable icons that need a safe zone */
+  /** scale the P inside the tile; maskable icons use < 1 for the safe zone */
   scale?: number;
 };
 
-export function podMarkSvg({ id = "podm", cells = 4, bg = "tile", scale = 1.1 }: MarkOpts = {}): string {
+const SW = 3; // one outline weight everywhere
+const SKEW = -10;
+
+export function podMarkSvg({ id = "podm", detail = "full", bg = "tile", scale }: MarkOpts = {}): string {
   const { track, ink, flag, white } = BRAND;
-  const fx = 24, fy = 12, w = 28, h = 28, r = h / 2, s = w / cells;
-  const D = `M${fx} ${fy}H${fx + w - r}A${r} ${r} 0 0 1 ${fx + w - r} ${fy + h}H${fx}Z`;
-  const inD = (x: number, y: number) => x <= fx + w - r || Math.hypot(x - (fx + w - r), y - (fy + r)) <= r;
+  const simple = detail === "simple";
+  const k = scale ?? (simple ? 1.06 : 1);
+  // stem (flag pole)
+  const top = 10, bot = 54, sx = 14, stemW = 12, sxe = sx + stemW;
+  // bowl: two bands around a rounded counter; outer and counter arcs are concentric
+  const band = simple ? 10 : 9, cH = simple ? 12 : 14, bowlW = 30;
+  const H = 2 * band + cH, r = H / 2, ox = sxe + bowlW - r, ci = cH / 2, cy = top + band;
+  const ring =
+    `M${sx + 4} ${top}H${ox}A${r} ${r} 0 0 1 ${ox} ${top + H}H${sx + 4}Z` +
+    `M${sxe} ${cy}H${ox}A${ci} ${ci} 0 0 1 ${ox} ${cy + cH}H${sxe}Z`;
   let squares = "";
-  for (let row = 0; row * s < h; row++)
-    for (let c = 0; c < cells; c++)
-      // skip cells whose centre falls outside the rounded end (they would show as thin slivers)
-      if ((row + c) % 2 && inD(fx + (c + 0.5) * s, fy + (row + 0.5) * s)) squares += `<rect x="${fx + c * s}" y="${fy + row * s}" width="${s}" height="${s}"/>`;
-  const pole = `<rect x="13" y="9" width="10" height="46" rx="5"`;
+  if (!simple) {
+    // rows: each band split in two, the counter zone split in two (only visible on the arc)
+    const rows = [top, top + band / 2, top + band, cy + cH / 2, cy + cH, cy + cH + band / 2, top + H];
+    const n = Math.round(bowlW / (band / 2)), cw = bowlW / n;
+    for (let i = 0; i < rows.length - 1; i++)
+      for (let j = 0; j < n; j++)
+        if ((i + j) % 2 === 0) squares += `<rect x="${sxe + j * cw}" y="${rows[i]}" width="${cw}" height="${rows[i + 1] - rows[i]}"/>`;
+  }
+  const stem = `<rect x="${sx}" y="${top}" width="${stemW}" height="${bot - top}" rx="3"`;
+  const shadow = 2;
   const back =
     bg === "tile" ? `<rect width="64" height="64" rx="16" fill="${track}"/>` : bg === "square" ? `<rect width="64" height="64" fill="${track}"/>` : "";
-  // skew -10° about the vertical centre, nudged right so the leaning mark sits optically centred in the tile
-  const t = `translate(32 32) scale(${scale}) translate(-32 -32) translate(6.6 0) skewX(-10)`;
+  // centre the P (incl. its shadow) in the tile, then lean it forward about that centre
+  const t = `translate(32 32) scale(${k}) skewX(${SKEW}) translate(${-(sx + ox + r) / 2} ${-(top + bot + shadow) / 2})`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-    `<defs><clipPath id="${id}"><path d="${D}"/></clipPath></defs>${back}` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${back}` +
+    (squares ? `<defs><clipPath id="${id}"><path d="${ring}" clip-rule="evenodd"/></clipPath></defs>` : "") +
     `<g transform="${t}">` +
     // hard shadow (Race Day "sticker" offset)
-    `<g fill="${ink}" transform="translate(0 3)">${pole}/><path d="${D}"/></g>` +
-    // flag: ink base + white squares, clipped to the D shape
-    `<path d="${D}" fill="${ink}"/><g clip-path="url(#${id})" fill="${white}">${squares}</g>` +
-    `<path d="${D}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>` +
-    `${pole} fill="${flag}" stroke="${ink}" stroke-width="2.5"/>` +
+    `<g fill="${ink}" transform="translate(0 ${shadow})"><path d="${ring}" fill-rule="evenodd"/>${stem}/></g>` +
+    `<path d="${ring}" fill-rule="evenodd" fill="${white}"/>` +
+    (squares ? `<g clip-path="url(#${id})" fill="${ink}">${squares}</g>` : "") +
+    `<path d="${ring}" fill-rule="evenodd" fill="none" stroke="${ink}" stroke-width="${SW}" stroke-linejoin="round"/>` +
+    `${stem} fill="${flag}" stroke="${ink}" stroke-width="${SW}"/>` +
     `</g></svg>`
   );
 }

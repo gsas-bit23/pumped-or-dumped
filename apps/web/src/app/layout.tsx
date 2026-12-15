@@ -52,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-6 text-sm text-mute sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-2">
-                  <PodMark id="podm-ftr" className="h-7 w-7" />
+                  <PodMark id="podm-ftr" detail="simple" className="h-7 w-7" />
                   <span className="display text-lg text-ink">POD</span>
                 </span>
                 <span>Not financial advice. Practice calls use Solana devnet — no real money.</span>

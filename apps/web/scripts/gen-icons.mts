@@ -8,8 +8,8 @@ import { podMarkSvg } from "../src/lib/brand.ts";
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const png = (svg: string, size: number) => sharp(Buffer.from(svg), { density: Math.ceil((72 * size) / 64) * 2 }).resize(size, size).png().toBuffer();
 
-// favicon: SVG (bold 3×3 checker so it stays readable at 16px) + ICO fallback with 16/32/48 PNGs
-const fav = podMarkSvg({ id: "pf", cells: 3 });
+// favicon: SVG (simple plain-bowl P so it stays crisp at 16–32px) + ICO fallback with 16/32 simple and 48 full PNGs
+const fav = podMarkSvg({ id: "pf", detail: "simple" });
 writeFileSync(join(web, "src/app/icon.svg"), fav + "\n");
 const icoSizes = [16, 32, 48];
 const pngs = await Promise.all(icoSizes.map((s) => png(s === 48 ? podMarkSvg({ id: "pf" }) : fav, s)));

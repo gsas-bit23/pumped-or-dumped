@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { podMarkSvg } from "@/lib/brand";
 
-/** The POD mark alone (checkered-flag "P" on a cobalt tile). Decorative unless `title` is given. */
-export function PodMark({ id = "podm", className = "", cells = 4, title }: { id?: string; className?: string; cells?: 3 | 4; title?: string }) {
+/** The POD mark alone (flag-pole + checkered-flag "P" on a cobalt tile). Use detail="simple" below ~36px. Decorative unless `title` is given. */
+export function PodMark({ id = "podm", className = "", detail = "full", title }: { id?: string; className?: string; detail?: "full" | "simple"; title?: string }) {
   return (
     <span
       className={`block shrink-0 [&>svg]:block [&>svg]:h-full [&>svg]:w-full ${className}`}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
-      dangerouslySetInnerHTML={{ __html: podMarkSvg({ id, cells }) }}
+      dangerouslySetInnerHTML={{ __html: podMarkSvg({ id, detail }) }}
     />
   );
 }
